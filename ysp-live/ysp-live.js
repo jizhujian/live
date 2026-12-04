@@ -3,8 +3,8 @@
   "declarationVersion": 1,
   "manifest": {
     "id": "ysp-live",
-    "name": "YSP Live v20261124",
-    "version": "v20261124",
+    "name": "YSP Live v20261203",
+    "version": "v20261203",
     "apiVersion": 2,
     "externalXMLTV": [
       "https://epg.zsdc.eu.org/t.xml.gz",
@@ -13,24 +13,63 @@
     "networkHosts": [
       ".cctv.cn",
       ".cctv.com",
+      ".cctv.com.cn",
       ".cctvpic.com",
       ".citvc.com",
       ".yangshipin.cn",
       ".cntv.cn",
       ".cntv.com",
-      ".myqcloud.com",
+      ".cgtn.com",
       ".qqlive.com",
+      ".myqcloud.com",
       ".gtimg.cn",
       ".smtcdns.net",
       ".smtcdns.com",
       ".tcdnlive.com",
+      ".txlivecdn.com",
+      ".tcdnos.com",
+      ".tcdnos.net",
+      ".dnsv1.com",
+      ".apdcdn.com",
+      ".ovscdns.net",
+      ".ovscdns.com",
+      ".dayugslb.com",
+      ".cdntips.com",
+      ".cdntips.net",
+      ".qcloudcdn.com",
       ".alicdn.com",
       ".alikunlun.com",
+      ".alikunlun.net",
       ".wscdns.com",
+      ".wsdvs.com",
+      ".wsglb0.com",
+      ".lxdns.com",
       ".chinanetcenter.com",
       ".bdydns.com",
+      ".bcelive.com",
       ".ksyungslb.com",
-      ".ks-cdn.com"
+      ".ks-cdn.com",
+      ".ksyuncdn.com",
+      ".myhwcdn.com",
+      ".hwcdn.net",
+      ".hc-cdn.com",
+      ".hc-cdn.cn",
+      ".volccdn.com",
+      ".bytefcdn.com",
+      ".volcvideo.com",
+      ".jdgslb.com",
+      ".ctyuncdn.cn",
+      ".ctdns.cn",
+      ".cdnhwc1.com",
+      ".cdnhwc2.com",
+      ".cdnhwc3.com",
+      ".kunluncan.com",
+      ".kunlunaq.com",
+      ".kunlunar.com",
+      ".ourdvs.com",
+      ".chinacache.net",
+      ".wangsu.com",
+      ".tlivecloud.com"
     ],
     "capabilities": [
       "http",
@@ -51,90 +90,250 @@
     "networkHosts": [
       ".cctv.cn",
       ".cctv.com",
+      ".cctv.com.cn",
       ".cctvpic.com",
       ".citvc.com",
       ".yangshipin.cn",
       ".cntv.cn",
       ".cntv.com",
-      ".myqcloud.com",
+      ".cgtn.com",
       ".qqlive.com",
+      ".myqcloud.com",
       ".gtimg.cn",
       ".smtcdns.net",
       ".smtcdns.com",
       ".tcdnlive.com",
+      ".txlivecdn.com",
+      ".tcdnos.com",
+      ".tcdnos.net",
+      ".dnsv1.com",
+      ".apdcdn.com",
+      ".ovscdns.net",
+      ".ovscdns.com",
+      ".dayugslb.com",
+      ".cdntips.com",
+      ".cdntips.net",
+      ".qcloudcdn.com",
       ".alicdn.com",
       ".alikunlun.com",
+      ".alikunlun.net",
       ".wscdns.com",
+      ".wsdvs.com",
+      ".wsglb0.com",
+      ".lxdns.com",
       ".chinanetcenter.com",
       ".bdydns.com",
+      ".bcelive.com",
       ".ksyungslb.com",
-      ".ks-cdn.com"
+      ".ks-cdn.com",
+      ".ksyuncdn.com",
+      ".myhwcdn.com",
+      ".hwcdn.net",
+      ".hc-cdn.com",
+      ".hc-cdn.cn",
+      ".volccdn.com",
+      ".bytefcdn.com",
+      ".volcvideo.com",
+      ".jdgslb.com",
+      ".ctyuncdn.cn",
+      ".ctdns.cn",
+      ".cdnhwc1.com",
+      ".cdnhwc2.com",
+      ".cdnhwc3.com",
+      ".kunluncan.com",
+      ".kunlunaq.com",
+      ".kunlunar.com",
+      ".ourdvs.com",
+      ".chinacache.net",
+      ".wangsu.com",
+      ".tlivecloud.com",
+      ".myalicdn.com"
     ],
     "credentialHosts": [
       ".cctv.cn",
       ".cctv.com",
+      ".cctv.com.cn",
       ".cctvpic.com",
       ".citvc.com",
       ".yangshipin.cn",
       ".cntv.cn",
       ".cntv.com",
-      ".myqcloud.com",
+      ".cgtn.com",
       ".qqlive.com",
+      ".myqcloud.com",
       ".gtimg.cn",
       ".smtcdns.net",
       ".smtcdns.com",
       ".tcdnlive.com",
+      ".txlivecdn.com",
+      ".tcdnos.com",
+      ".tcdnos.net",
+      ".dnsv1.com",
+      ".apdcdn.com",
+      ".ovscdns.net",
+      ".ovscdns.com",
+      ".dayugslb.com",
+      ".cdntips.com",
+      ".cdntips.net",
+      ".qcloudcdn.com",
       ".alicdn.com",
       ".alikunlun.com",
+      ".alikunlun.net",
       ".wscdns.com",
+      ".wsdvs.com",
+      ".wsglb0.com",
+      ".lxdns.com",
       ".chinanetcenter.com",
       ".bdydns.com",
+      ".bcelive.com",
       ".ksyungslb.com",
-      ".ks-cdn.com"
+      ".ks-cdn.com",
+      ".ksyuncdn.com",
+      ".myhwcdn.com",
+      ".hwcdn.net",
+      ".hc-cdn.com",
+      ".hc-cdn.cn",
+      ".volccdn.com",
+      ".bytefcdn.com",
+      ".volcvideo.com",
+      ".jdgslb.com",
+      ".ctyuncdn.cn",
+      ".ctdns.cn",
+      ".cdnhwc1.com",
+      ".cdnhwc2.com",
+      ".cdnhwc3.com",
+      ".kunluncan.com",
+      ".kunlunaq.com",
+      ".kunlunar.com",
+      ".ourdvs.com",
+      ".chinacache.net",
+      ".wangsu.com",
+      ".tlivecloud.com",
+      ".myalicdn.com"
     ],
     "mediaHosts": [
       ".cctv.cn",
       ".cctv.com",
+      ".cctv.com.cn",
       ".cctvpic.com",
       ".citvc.com",
       ".yangshipin.cn",
       ".cntv.cn",
       ".cntv.com",
-      ".myqcloud.com",
+      ".cgtn.com",
       ".qqlive.com",
+      ".myqcloud.com",
       ".gtimg.cn",
       ".smtcdns.net",
       ".smtcdns.com",
       ".tcdnlive.com",
+      ".txlivecdn.com",
+      ".tcdnos.com",
+      ".tcdnos.net",
+      ".dnsv1.com",
+      ".apdcdn.com",
+      ".ovscdns.net",
+      ".ovscdns.com",
+      ".dayugslb.com",
+      ".cdntips.com",
+      ".cdntips.net",
+      ".qcloudcdn.com",
       ".alicdn.com",
       ".alikunlun.com",
+      ".alikunlun.net",
       ".wscdns.com",
+      ".wsdvs.com",
+      ".wsglb0.com",
+      ".lxdns.com",
       ".chinanetcenter.com",
       ".bdydns.com",
+      ".bcelive.com",
       ".ksyungslb.com",
-      ".ks-cdn.com"
+      ".ks-cdn.com",
+      ".ksyuncdn.com",
+      ".myhwcdn.com",
+      ".hwcdn.net",
+      ".hc-cdn.com",
+      ".hc-cdn.cn",
+      ".volccdn.com",
+      ".bytefcdn.com",
+      ".volcvideo.com",
+      ".jdgslb.com",
+      ".ctyuncdn.cn",
+      ".ctdns.cn",
+      ".cdnhwc1.com",
+      ".cdnhwc2.com",
+      ".cdnhwc3.com",
+      ".kunluncan.com",
+      ".kunlunaq.com",
+      ".kunlunar.com",
+      ".ourdvs.com",
+      ".chinacache.net",
+      ".wangsu.com",
+      ".tlivecloud.com",
+      ".myalicdn.com"
     ],
     "mediaCredentialHosts": [
       ".cctv.cn",
       ".cctv.com",
+      ".cctv.com.cn",
       ".cctvpic.com",
       ".citvc.com",
       ".yangshipin.cn",
       ".cntv.cn",
       ".cntv.com",
-      ".myqcloud.com",
+      ".cgtn.com",
       ".qqlive.com",
+      ".myqcloud.com",
       ".gtimg.cn",
       ".smtcdns.net",
       ".smtcdns.com",
       ".tcdnlive.com",
+      ".txlivecdn.com",
+      ".tcdnos.com",
+      ".tcdnos.net",
+      ".dnsv1.com",
+      ".apdcdn.com",
+      ".ovscdns.net",
+      ".ovscdns.com",
+      ".dayugslb.com",
+      ".cdntips.com",
+      ".cdntips.net",
+      ".qcloudcdn.com",
       ".alicdn.com",
       ".alikunlun.com",
+      ".alikunlun.net",
       ".wscdns.com",
+      ".wsdvs.com",
+      ".wsglb0.com",
+      ".lxdns.com",
       ".chinanetcenter.com",
       ".bdydns.com",
+      ".bcelive.com",
       ".ksyungslb.com",
-      ".ks-cdn.com"
+      ".ks-cdn.com",
+      ".ksyuncdn.com",
+      ".myhwcdn.com",
+      ".hwcdn.net",
+      ".hc-cdn.com",
+      ".hc-cdn.cn",
+      ".volccdn.com",
+      ".bytefcdn.com",
+      ".volcvideo.com",
+      ".jdgslb.com",
+      ".ctyuncdn.cn",
+      ".ctdns.cn",
+      ".cdnhwc1.com",
+      ".cdnhwc2.com",
+      ".cdnhwc3.com",
+      ".kunluncan.com",
+      ".kunlunaq.com",
+      ".kunlunar.com",
+      ".ourdvs.com",
+      ".chinacache.net",
+      ".wangsu.com",
+      ".tlivecloud.com",
+      ".myalicdn.com"
     ]
   },
   "configurationSchema": [],
@@ -172,12 +371,11 @@
  * 脚本介绍（按出现顺序）
  *
  *   ① 服务入口    createYSPService      
- *   ② BK 协议     createBKProtocol      BK 签名（cKey / TEA）与直播解析，兜底来源
+ *   ② BK 协议     createBKProtocol      BK 签名（cKey / TEA）与直播/回看解析，兜底来源
  *   ③ Device 协议 createDeviceProtocol  电视投屏设备协议（设备身份、注册、心跳、VDN 签名）
- *   ④ JCE 协议    createJCEProtocol     JCE/QMF 二进制协议（直播窗口与回看）
- *   ⑤ 频道表      createChannelTable    频道数据、别名、回看频道、固定走 BK 的频道
+ *   ④ 频道表      createChannelTable    频道数据、别名、回看频道、固定走 BK 的频道
  *
- *   ②～⑤ 是脚本内部模块，只给 ① 使用；宿主不会直接调用它们。
+ *   ②～④ 是脚本内部模块，只给 ① 使用；宿主不会直接调用它们。
  *
  */
 (function (g) {
@@ -192,31 +390,37 @@
         channels: createChannelTable(),
         bk: createBKProtocol(),
         device: createDeviceProtocol(),
-        jce: createJCEProtocol(),
     });
 
-    function createYSPService({ channels, bk, device, jce }) {
+    function createYSPService({ channels, bk, device }) {
         // 允许访问的上游 / CDN 域名，须与声明块 networkHosts 一致。
         // prettier-ignore
         const HOSTS = [
-            ".cctv.cn", ".cctv.com", ".cctvpic.com", ".citvc.com", ".yangshipin.cn", ".cntv.cn", ".cntv.com",
-            ".myqcloud.com", ".qqlive.com", ".gtimg.cn", ".smtcdns.net", ".smtcdns.com", ".tcdnlive.com",
-            ".alicdn.com", ".alikunlun.com", ".wscdns.com", ".chinanetcenter.com", ".bdydns.com", ".ksyungslb.com",
-            ".ks-cdn.com",
+            ".cctv.cn", ".cctv.com", ".cctv.com.cn", ".cctvpic.com", ".citvc.com", ".yangshipin.cn",
+            ".cntv.cn", ".cntv.com", ".cgtn.com", ".qqlive.com", ".myqcloud.com", ".gtimg.cn",
+            ".smtcdns.net", ".smtcdns.com", ".tcdnlive.com", ".txlivecdn.com", ".tcdnos.com", ".tcdnos.net",
+            ".dnsv1.com", ".apdcdn.com", ".ovscdns.net", ".ovscdns.com", ".dayugslb.com", ".cdntips.com",
+            ".cdntips.net", ".qcloudcdn.com", ".alicdn.com", ".alikunlun.com", ".alikunlun.net", ".wscdns.com",
+            ".wsdvs.com", ".wsglb0.com", ".lxdns.com", ".chinanetcenter.com", ".bdydns.com", ".bcelive.com",
+            ".ksyungslb.com", ".ks-cdn.com", ".ksyuncdn.com", ".myhwcdn.com", ".hwcdn.net", ".hc-cdn.com",
+            ".hc-cdn.cn", ".volccdn.com", ".bytefcdn.com", ".volcvideo.com", ".jdgslb.com", ".ctyuncdn.cn",
+            ".ctdns.cn", ".cdnhwc1.com", ".cdnhwc2.com", ".cdnhwc3.com", ".kunluncan.com", ".kunlunaq.com",
+            ".kunlunar.com", ".ourdvs.com", ".chinacache.net", ".wangsu.com", ".tlivecloud.com", ".myalicdn.com",
         ];
         // 运行期状态：
         //   cache        resolveSource() 的解析结果，键 = 频道|来源|码率|时间窗
         //   pending      正在进行的解析，并发同键请求共用
         //   mediaCache   已开的媒体会话，键 = 频道|原始查询参数
         //   mediaSources 会话 ID → 来源，用于分发 mediaActivity
-        //   jceCooldown  频道 → JCE 冷却截止时间（毫秒）
         const cache = new Map(),
             pending = new Map(),
             mediaCache = new Map(),
             mediaSources = new Map(),
-            jceCooldown = new Map();
-        let host;
-        let jceCatchupCooldownUntil = 0;
+            deviceCooldown = new Map(),
+            hostPenaltyUntil = new Map();
+        let host,
+            lastBkResolveAt = 0,
+            nearLiveUntil = 0;
 
         // =================================================================
         //  宿主调用的接口：方法名由契约规定，右边是本脚本里的实现函数
@@ -225,8 +429,8 @@
             // 须与文件开头的声明块一致，宿主会校验。
             manifest: {
                 id: "ysp-live",
-                name: "YSP Live v20261124",
-                version: "v20261124",
+                name: "YSP Live v20261203",
+                version: "v20261203",
                 apiVersion: 2,
                 externalXMLTV: ["https://epg.zsdc.eu.org/t.xml.gz", "https://epg.pw/xmltv/epg_CN.xml.gz"],
                 networkHosts: HOSTS,
@@ -250,10 +454,9 @@
             // 仅供测试。
             testing: Object.assign({}, bk.testing, {
                 device: device.testing,
-                jce: jce.testing,
                 time,
                 windowQuery,
-                modules: { channels, bk, device, jce },
+                modules: { channels, bk, device },
             }),
         };
 
@@ -262,19 +465,20 @@
         // ---- 生命周期 ----
         function startService(h) {
             host = h;
+            hostPenaltyUntil.clear();
             device.start(h);
-            jce.start(h);
         }
         // 保存设备身份并清空所有缓存。
         function stopService(h) {
             device.stop();
-            jce.stop();
             cache.clear();
             pending.clear();
             mediaCache.clear();
             mediaSources.clear();
-            jceCooldown.clear();
-            jceCatchupCooldownUntil = 0;
+            deviceCooldown.clear();
+            hostPenaltyUntil.clear();
+            lastBkResolveAt = 0;
+            nearLiveUntil = 0;
         }
         function prewarmService() {
             return device.prewarm();
@@ -298,26 +502,32 @@
             }));
         }
 
+        function recordDeviceCooldown(channelID) {
+            const prev = deviceCooldown.get(channelID);
+            const fails = (prev ? prev.fails : 0) + 1;
+            const cdSec = fails <= 1 ? 15 : fails === 2 ? 60 : 120;
+            deviceCooldown.set(channelID, { fails, until: host.now() + cdSec * 1000 });
+            return cdSec;
+        }
+
         function onMediaActivity(event) {
             const context = mediaSources.get(event.sessionID);
             if (context?.source === "device") device.mediaActivity(event);
             if (event.kind === "reopenRequired") {
-                if (context?.liveWindow) {
-                    jceCooldown.set(context.channelID, host.now() + 300000);
-                    for (const [key, value] of cache)
-                        if (key.startsWith(context.channelID + "|") && value.result.liveWindow) cache.delete(key);
-                    for (const key of mediaCache.keys()) if (key.startsWith(context.channelID + "|")) mediaCache.delete(key);
-                } else if (context?.source === "device") {
+                if (context?.source === "device") {
                     for (const key of cache.keys()) if (key.startsWith(context.channelID + "|")) cache.delete(key);
                     for (const key of mediaCache.keys()) if (key.startsWith(context.channelID + "|")) mediaCache.delete(key);
-                } else if (context?.source === "JCE" || context?.source === "BK live" || context?.source === "BK catchup") {
+                } else if (context?.source === "BK live" || context?.source === "BK catchup") {
                     for (const [key, value] of cache)
                         if (key.startsWith(context.channelID + "|") && !value.result.liveWindow) cache.delete(key);
                     for (const key of mediaCache.keys()) if (key.startsWith(context.channelID + "|")) mediaCache.delete(key);
                 }
             }
             if (event.kind === "closed") {
-                if ((context?.source === "JCE" || context?.source === "BK catchup") && !context.liveWindow) {
+                for (const [key, value] of mediaCache) {
+                    if (value && value.sessionID === event.sessionID) mediaCache.delete(key);
+                }
+                if (context?.source === "BK catchup") {
                     for (const [key, value] of cache)
                         if (key.startsWith(context.channelID + "|") && !value.result.liveWindow) cache.delete(key);
                     for (const key of mediaCache.keys()) if (key.startsWith(context.channelID + "|")) mediaCache.delete(key);
@@ -392,108 +602,384 @@
             if (end > now) end = Math.max(start + 60, now);
             return { start, end };
         }
+        function resolveRelativeUri(uri, baseUrl) {
+            const s = String(uri || "").trim();
+            if (!s) return null;
+            if (/^https?:\/\//i.test(s)) return s;
+            const m = String(baseUrl || "").match(/^(https?:\/\/[^/?#]+)(\/[^?#]*)?/i);
+            if (!m) return null;
+            if (s.startsWith("/")) return m[1] + s;
+            const path = m[2] || "/";
+            const slash = path.lastIndexOf("/");
+            const dir = slash >= 0 ? path.slice(0, slash + 1) : "/";
+            return m[1] + dir + s;
+        }
+        function splitOrigin(url) {
+            const m = /^(https?):\/\/([^/?#]+)(.*)$/i.exec(String(url || ""));
+            if (!m) return null;
+            return {
+                scheme: m[1].toLowerCase(),
+                netloc: m[2].toLowerCase(),
+                origin: m[1].toLowerCase() + "://" + m[2],
+                rest: m[3] || "",
+            };
+        }
+        function replaceOrigin(url, newOrigin) {
+            const m = /^https?:\/\/[^/?#]+(.*)$/i.exec(String(url || ""));
+            if (!m || !newOrigin) return url;
+            return newOrigin.replace(/\/+$/, "") + m[1];
+        }
+        function firstPathPrefix(url) {
+            const m = /^https?:\/\/[^/?#]+\/?([^/?#]*)/i.exec(String(url || ""));
+            return m ? m[1] : "";
+        }
+        function altOriginsFor(urls, chosenUrl) {
+            const cp = splitOrigin(chosenUrl);
+            if (!cp) return [];
+            const cPfx = firstPathPrefix(chosenUrl);
+            const alts = [];
+            for (const other of urls || []) {
+                const op = splitOrigin(other);
+                if (!op || op.scheme !== "https" || op.origin === cp.origin) continue;
+                if (firstPathPrefix(other) === cPfx && !alts.includes(op.origin)) {
+                    alts.push(op.origin);
+                }
+            }
+            return alts;
+        }
+        function isDrmEncryptedPlaylist(body) {
+            const lines = String(body || "").split(/\r?\n/);
+            for (const raw of lines) {
+                const s = raw.trim();
+                if (!s.startsWith("#EXT-X-KEY:") && !s.startsWith("#EXT-X-SESSION-KEY:")) continue;
+                const upper = s.toUpperCase();
+                if (
+                    upper.includes("METHOD=SM4-CBC") ||
+                    upper.includes("METHOD=SAMPLE-AES") ||
+                    upper.includes("URN:UUID:3D5E6D35-9B9A-41E8-B843-DD3C6E72C42C")
+                ) {
+                    return true;
+                }
+            }
+            return false;
+        }
+        function highestMuxedVariant(body) {
+            const lines = String(body || "").split(/\r?\n/).map((s) => s.trim()).filter(Boolean);
+            if (lines.some((s) => s.startsWith("#EXT-X-MEDIA:") && s.includes('URI="'))) return null;
+            let bestBw = -1;
+            let bestUri = null;
+            for (let i = 0; i < lines.length - 1; i++) {
+                if (lines[i].startsWith("#EXT-X-STREAM-INF:") && !lines[i + 1].startsWith("#")) {
+                    const m = lines[i].match(/(?:^|[,:])BANDWIDTH=(\d+)(?:,|$)/);
+                    const bw = m ? Number(m[1]) : 0;
+                    if (bw > bestBw) {
+                        bestBw = bw;
+                        bestUri = lines[i + 1];
+                    }
+                }
+            }
+            return bestUri;
+        }
+        function extractPlaylistMedia(body, baseUrl) {
+            const lines = String(body || "").split(/\r?\n/);
+            const segUrls = [];
+            let totalDuration = 0;
+            let curDur = 0;
+            let afterInf = false;
+            for (const raw of lines) {
+                const line = raw.trim();
+                if (!line) continue;
+                if (line.startsWith("#EXTINF:")) {
+                    const d = Number(line.slice(8).split(",")[0]);
+                    curDur = Number.isFinite(d) && d > 0 ? d : 4;
+                    afterInf = true;
+                    continue;
+                }
+                if (line.startsWith("#")) continue;
+                if (afterInf) {
+                    const resolved = resolveRelativeUri(line, baseUrl);
+                    if (resolved) segUrls.push(resolved);
+                    totalDuration += curDur;
+                    afterInf = false;
+                    curDur = 0;
+                }
+            }
+            return { segUrls, totalDuration };
+        }
+        async function fetchResolvedPlaylist(startUrl, baseHeaders, timeoutSec = 5) {
+            const orig = splitOrigin(startUrl);
+            let currentUrl = startUrl;
+            for (let hop = 0; hop < 4; hop++) {
+                const cur = splitOrigin(currentUrl);
+                const sameOrigin = !!(orig && cur && orig.origin === cur.origin);
+                const hdrs = sameOrigin ? Object.assign({}, baseHeaders || {}) : { "User-Agent": (baseHeaders && baseHeaders["User-Agent"]) || "qqlive" };
+                const resp = await host.http.request({
+                    url: currentUrl,
+                    method: "GET",
+                    headers: hdrs,
+                    timeoutSeconds: timeoutSec,
+                });
+                if (resp.status < 200 || resp.status >= 300) {
+                    const err = error("HTTP " + resp.status, resp.status === 403 ? 403 : 502);
+                    err.httpStatus = resp.status;
+                    throw err;
+                }
+                const body = typeof resp.body === "string" ? resp.body : "";
+                if (!body.includes("#EXTM3U")) throw error("Invalid playlist body", 502);
+                if (isDrmEncryptedPlaylist(body)) {
+                    const err = error("源站流采用 ChinaDRM (SM4-CBC) 加密，第三方播放器暂无法解密", 403);
+                    err.copyrightBlocked = true;
+                    throw err;
+                }
+                const effectiveUrl =
+                    typeof resp.url === "string" && /^https?:\/\//i.test(resp.url) ? resp.url : currentUrl;
+                if (body.includes("#EXT-X-STREAM-INF:")) {
+                    const variant = highestMuxedVariant(body);
+                    const nextUrl = variant ? resolveRelativeUri(variant, effectiveUrl) : null;
+                    if (nextUrl) {
+                        currentUrl = nextUrl;
+                        continue;
+                    }
+                }
+                if (!body.includes("#EXTINF:")) throw error("Empty media playlist", 502);
+                const mediaInfo = extractPlaylistMedia(body, effectiveUrl);
+                if (!mediaInfo.segUrls.length) throw error("No segment entries in playlist", 502);
+                return {
+                    url: effectiveUrl,
+                    body,
+                    segUrls: mediaInfo.segUrls,
+                    totalDuration: mediaInfo.totalDuration,
+                };
+            }
+            throw error("Too many playlist variant hops", 502);
+        }
+        function isHtmlResponse(resp) {
+            if (resp && resp.headers && typeof resp.headers === "object") {
+                for (const [k, v] of Object.entries(resp.headers)) {
+                    if (String(k).toLowerCase() === "content-type" && /text\/html/i.test(String(v))) return true;
+                }
+            }
+            const bodyStr = typeof resp?.body === "string" ? resp.body : "";
+            return bodyStr.length > 0 && /^\s*(<!doctype|<html)/i.test(bodyStr);
+        }
+        function headerValueCI(hdrs, keyLower) {
+            if (!hdrs || typeof hdrs !== "object") return "";
+            for (const [k, v] of Object.entries(hdrs)) {
+                if (String(k).toLowerCase() === keyLower) return String(v ?? "");
+            }
+            return "";
+        }
+        async function probeSegmentAcrossOrigins(segUrl, playlistOrigin, baseHeaders, altOrigins, timeoutSec = 4, isCatchup = false) {
+            const segOrig = splitOrigin(segUrl);
+            const sameOrig = !!(playlistOrigin && segOrig && segOrig.origin === playlistOrigin.origin);
+            const primaryHdrs = sameOrig ? Object.assign({}, baseHeaders || {}) : {};
+            const targets = [{ url: segUrl, headers: primaryHdrs, origin: sameOrig && segOrig ? segOrig.origin : "" }];
+            if (sameOrig && altOrigins && altOrigins.length) {
+                const altOrig = altOrigins[0];
+                const altUrl = replaceOrigin(segUrl, altOrig);
+                if (altUrl && altUrl !== segUrl) {
+                    if (/playback-cdn/i.test(altOrig) && Object.keys(primaryHdrs).length) {
+                        targets.push({ url: altUrl, headers: primaryHdrs, origin: altOrig });
+                        targets.push({ url: altUrl, headers: {}, origin: altOrig });
+                    } else {
+                        targets.push({ url: altUrl, headers: {}, origin: altOrig });
+                        if (Object.keys(primaryHdrs).length) {
+                            targets.push({ url: altUrl, headers: primaryHdrs, origin: altOrig });
+                        }
+                    }
+                }
+            }
+            let lastStatus = 0;
+            let lastErr = "segment validation failed";
+            for (const target of targets) {
+                if (isCatchup || /playback-cdn/i.test(target.url)) {
+                    let fallbackHead = false;
+                    try {
+                        const rangeResp = await host.http.request({
+                            url: target.url,
+                            method: "GET",
+                            headers: Object.assign({}, target.headers, { Range: "bytes=0-32767" }),
+                            responseEncoding: "base64",
+                            timeoutSeconds: timeoutSec,
+                        });
+                        lastStatus = rangeResp.status;
+                        if (rangeResp.status >= 200 && rangeResp.status < 300 && !isHtmlResponse(rangeResp)) {
+                            const bodyStr = typeof rangeResp.body === "string" ? rangeResp.body : "";
+                            const hasHdrs = !!(rangeResp.headers && typeof rangeResp.headers === "object");
+                            const clRaw = headerValueCI(rangeResp.headers, "content-length").trim();
+                            const clNum = /^\d+$/.test(clRaw) ? Number(clRaw) : 0;
+                            const approxBytes = bodyStr ? Math.floor((bodyStr.replace(/=+$/, "").length * 3) / 4) : 0;
+                            const truncated = hasHdrs && clNum > 0 && approxBytes < Math.min(16384, clNum);
+                            const badSync =
+                                hasHdrs &&
+                                bodyStr.length > 0 &&
+                                /\.ts(?:$|\?)/i.test(target.url) &&
+                                !bodyStr.startsWith("R") &&
+                                !bodyStr.startsWith("G");
+                            if (!truncated && !badSync) {
+                                if (target.origin) hostPenaltyUntil.delete(target.origin);
+                                return { ok: true, chosenOrigin: target.origin, status: rangeResp.status, error: "" };
+                            }
+                            if (truncated && approxBytes === 0 && target.origin) {
+                                hostPenaltyUntil.set(target.origin, host.now() + 180000);
+                            }
+                            lastErr = truncated ? "truncated segment" : "invalid ts sync byte";
+                            continue;
+                        }
+                        if (rangeResp.status === 416 || rangeResp.status === 405 || rangeResp.status === 501) {
+                            fallbackHead = true;
+                        } else {
+                            lastErr = "HTTP " + rangeResp.status;
+                            if (rangeResp.status >= 400 && rangeResp.status < 500 && rangeResp.status !== 403 && rangeResp.status !== 429) {
+                                return { ok: false, chosenOrigin: "", status: rangeResp.status, error: lastErr };
+                            }
+                            continue;
+                        }
+                    } catch (re) {
+                        lastErr = re && re.message ? String(re.message) : "segment range probe failed";
+                        if (target.origin && /timed? ?out|reset|refused|socket|eof|network|aborted/i.test(lastErr)) {
+                            hostPenaltyUntil.set(target.origin, host.now() + 180000);
+                        }
+                        continue;
+                    }
+                    if (!fallbackHead) continue;
+                }
+                try {
+                    const resp = await host.http.request({
+                        url: target.url,
+                        method: "HEAD",
+                        headers: target.headers,
+                        timeoutSeconds: Math.min(timeoutSec, 3),
+                    });
+                    lastStatus = resp.status;
+                    if (resp.status >= 200 && resp.status < 400 && !isHtmlResponse(resp)) {
+                        if (target.origin) hostPenaltyUntil.delete(target.origin);
+                        return { ok: true, chosenOrigin: target.origin, status: resp.status, error: "" };
+                    }
+                    if (resp.status === 405 || resp.status === 501) {
+                        return { ok: true, chosenOrigin: target.origin, status: 200, error: "" };
+                    }
+                    lastErr = "HTTP " + resp.status;
+                    if (resp.status >= 400 && resp.status < 500 && resp.status !== 403 && resp.status !== 429) {
+                        return { ok: false, chosenOrigin: "", status: resp.status, error: lastErr };
+                    }
+                } catch (e) {
+                    const msg = e && e.message ? String(e.message) : "segment probe failed";
+                    if (/method|head|unsupported|not allowed|not supported/i.test(msg)) {
+                        return { ok: true, chosenOrigin: target.origin, status: 200, error: "" };
+                    }
+                    if (target.origin && /timed? ?out|reset|refused|socket|eof|network|aborted/i.test(msg)) {
+                        hostPenaltyUntil.set(target.origin, host.now() + 180000);
+                    }
+                    lastErr = msg;
+                }
+            }
+            return { ok: false, chosenOrigin: "", status: lastStatus, error: lastErr };
+        }
+        async function validatePlaylistSegments(playlistUrl, segUrls, baseHeaders, altOrigins, timeoutSec = 4, isCatchup = false) {
+            if (!segUrls || !segUrls.length) return { ok: true, chosenOrigin: "", error: "" };
+            const plOrig = splitOrigin(playlistUrl);
+            let res = await probeSegmentAcrossOrigins(segUrls[0], plOrig, baseHeaders, altOrigins, timeoutSec, isCatchup);
+            if (!res.ok && segUrls.length >= 2 && (res.status === 403 || String(res.error).includes("403"))) {
+                res = await probeSegmentAcrossOrigins(segUrls[segUrls.length - 1], plOrig, baseHeaders, altOrigins, timeoutSec, isCatchup);
+            }
+            return res;
+        }
         async function resolveBK(channel, playbackTime = 0) {
             const pt = Number.isFinite(Number(playbackTime)) ? Math.max(0, Math.floor(Number(playbackTime))) : 0;
-            if (pt <= 0) {
-                const r = await bk.resolve(channel, host, 0);
-                if (!r.ok) throw error(r.error, r.copyrightBlocked ? 403 : 502);
-                return Object.assign({}, r, {
-                    source: "BK live",
-                    expiresAt: host.now() / 1000 + 300,
-                    resolutionVerified: false,
-                });
-            }
-            const deadline = host.now() + 10000;
+            const isCatchup = pt > 0;
+            const deadline = host.now() + 14000;
             let apiFails = 0;
-            let lastErr = "BK catchup playlist unavailable";
-            for (let round = 0; round < 5; round++) {
+            let lastErr = isCatchup ? "BK catchup playlist unavailable" : "BK live playlist unavailable";
+            const maxRounds = isCatchup ? 6 : 6;
+
+            let stickyNearLive = false;
+
+            for (let round = 0; round < maxRounds; round++) {
                 if (round > 0 && host.now() >= deadline) break;
-                const r = await bk.resolve(channel, host, pt);
+                const bkWait = 150 - (host.now() - lastBkResolveAt);
+                if (lastBkResolveAt && bkWait > 0 && typeof host?.scheduler?.sleep === "function") {
+                    await host.scheduler.sleep(bkWait);
+                }
+                lastBkResolveAt = host.now();
+                const useNearLive =
+                    !isCatchup &&
+                    (stickyNearLive ||
+                        (round >= 1 && /403/.test(String(lastErr))) ||
+                        (round >= 2 && /timed? ?out|truncated|probe failed/i.test(String(lastErr))));
+                if (useNearLive) stickyNearLive = true;
+                const reqPt = useNearLive ? Math.max(1, Math.floor(host.now() / 1000) - 20) : pt;
+                const r = await bk.resolve(channel, host, reqPt);
                 if (!r.ok) {
-                    if (r.copyrightBlocked) throw error(r.error, 403);
+                    if (r.copyrightBlocked) {
+                        if (useNearLive) break;
+                        throw error(r.error, 403);
+                    }
                     lastErr = r.error || lastErr;
                     apiFails++;
-                    if (apiFails >= 2) break;
+                    if (apiFails >= 4) break;
+                    if (typeof host?.scheduler?.sleep === "function") {
+                        await host.scheduler.sleep(300 * apiFails);
+                    }
                     continue;
                 }
                 apiFails = 0;
                 const cands = Array.isArray(r.candidates) && r.candidates.length ? r.candidates : [r.url];
+                const nowPen = host.now();
                 const probeList = cands
                     .slice(0, 4)
-                    .map((u, idx) => ({ u, idx, prio: /^https?:\/\/bktlivecloud-/i.test(u) ? 0 : 1 }))
-                    .sort((a, b) => a.prio - b.prio || a.idx - b.idx)
-                    .map((item) => item.u);
+                    .map((u, i) => {
+                        const o = splitOrigin(u);
+                        const pen = o && (hostPenaltyUntil.get(o.origin) || 0) > nowPen ? 1 : 0;
+                        return { u, i, pen };
+                    })
+                    .sort((a, b) => a.pen - b.pen || a.i - b.i)
+                    .map((x) => x.u);
                 for (const cand of probeList) {
                     if (!cand || host.now() >= deadline) continue;
+                    const alts = altOriginsFor(cands, cand);
                     try {
-                        const resp = await host.http.request({
-                            url: cand,
-                            method: "GET",
-                            headers: r.headers,
-                            timeoutSeconds: 5,
-                        });
-                        if (
-                            resp.status >= 200 &&
-                            resp.status < 300 &&
-                            typeof resp.body === "string" &&
-                            resp.body.includes("#EXTM3U") &&
-                            resp.body.includes("#EXTINF:")
-                        ) {
-                            const ordered = [cand].concat(cands.filter((u) => u && u !== cand));
-                            return Object.assign({}, r, {
-                                url: cand,
-                                candidates: ordered,
-                                source: "BK catchup",
-                                expiresAt: host.now() / 1000 + 300,
-                                resolutionVerified: true,
-                            });
+                        const resolved = await fetchResolvedPlaylist(cand, r.headers, isCatchup || useNearLive ? 5 : 4);
+                        const segCheck = await validatePlaylistSegments(resolved.url, resolved.segUrls, r.headers, alts, 4, isCatchup || useNearLive);
+                        if (!segCheck.ok) {
+                            lastErr = (isCatchup ? "BK catchup segment " : "BK live segment ") + segCheck.error;
+                            continue;
                         }
-                        lastErr = "BK catchup HTTP " + resp.status;
+                        const plOrig = splitOrigin(resolved.url);
+                        let finalUrl = resolved.url;
+                        if (segCheck.chosenOrigin && plOrig && segCheck.chosenOrigin !== plOrig.origin) {
+                            finalUrl = replaceOrigin(resolved.url, segCheck.chosenOrigin);
+                        }
+                        if (!isCatchup && useNearLive) {
+                            nearLiveUntil = host.now() + 300000;
+                        }
+                        const ordered = [finalUrl].concat(cands.filter((u) => u && u !== finalUrl));
+                        return Object.assign({}, r, {
+                            url: finalUrl,
+                            candidates: ordered,
+                            source: isCatchup ? "BK catchup" : "BK live",
+                            expiresAt: host.now() / 1000 + (isCatchup ? 900 : 240),
+                            resolutionVerified: true,
+                        });
                     } catch (e) {
-                        lastErr = e && e.message ? e.message : "BK catchup probe failed";
+                        if (e && (e.copyrightBlocked || e.status === 403) && String(e.message).includes("ChinaDRM")) {
+                            throw e;
+                        }
+                        const emsg = e && e.message ? String(e.message) : "";
+                        if (/timed? ?out|reset|refused|socket|eof|network|aborted/i.test(emsg)) {
+                            const co = splitOrigin(cand);
+                            if (co) hostPenaltyUntil.set(co.origin, host.now() + 180000);
+                        }
+                        lastErr = emsg || (isCatchup ? "BK catchup probe failed" : "BK live probe failed");
                     }
                 }
             }
             throw error(lastErr, 502);
         }
-        async function resolveJCELive(channel) {
-            const now = Math.floor(host.now() / 1000),
-                end = now + 900;
-            const result = await jce.resolve(channel, now - 120, end);
-            return Object.assign({}, result, {
-                channel: { id: channel.id, name: channel.name },
-                allowedHosts: HOSTS,
-                credentialHosts: HOSTS,
-                expiresAt: end - 60,
-                liveWindow: { playlistSegments: 6, holdbackSegments: 1, minPollSeconds: 5 },
-            });
-        }
-        // The host retries reanchoring on every poll; a failed refresh must not turn into a jacc call per poll.
-        async function refreshJCELive(channel) {
-            if ((jceCooldown.get(channel.id) || 0) > host.now()) throw error("JCE live window cooling down", 503);
-            try {
-                const updated = await resolveJCELive(channel);
-                const cachedEntry = { result: updated, until: updated.expiresAt };
-                let updatedAny = false;
-                for (const [key, value] of cache) {
-                    if (key.startsWith(channel.id + "|") && value.result.liveWindow) {
-                        cache.set(key, cachedEntry);
-                        updatedAny = true;
-                    }
-                }
-                if (!updatedAny) cache.set(channel.id + "|auto|36p|live", cachedEntry);
-                return updated;
-            } catch (e) {
-                if (e && (e.status === 499 || e.message === "Service stopped")) throw e;
-                jceCooldown.set(channel.id, host.now() + 300000);
-                host.log("JCE fallback channel=" + channel.id + " stage=refresh");
-                throw e;
-            }
-        }
         // ---- 来源选择 + 结果缓存 ----
         async function resolveSource(channel, q, force = false) {
             const source = q.source || "auto";
-            if (!["auto", "device", "bk", "jce"].includes(source)) throw error("Unknown source");
+            if (!["auto", "device", "bk"].includes(source)) throw error("Unknown source");
             const window = windowQuery(q, Math.floor(host.now() / 1000));
             if (window && !channels.catchup.has(channel.id)) throw error("Catchup is unavailable for this channel", 422);
             if (window && source === "device") throw error("Catchup does not support device source", 422);
@@ -510,102 +996,66 @@
                 !force &&
                 saved &&
                 saved.until > host.now() / 1000 &&
-                saved.result.expiresAt > host.now() / 1000 + 5 &&
-                !(source === "auto" && saved.result.liveWindow && (jceCooldown.get(channel.id) || 0) > host.now())
+                saved.result.expiresAt > host.now() / 1000 + 5
             )
                 return saved.result;
             if (pending.has(key)) return pending.get(key);
-            if (pending.size >= 8) throw error("Resolver concurrency limit reached", 503);
+            if (pending.size >= 24) throw error("Resolver concurrency limit reached", 503);
             const task = (async () => {
                 let result;
                 if (window) {
-                    if (source === "bk" || (source === "auto" && channels.forceBK.has(channel.id))) {
-                        result = await resolveBK(channel, window.start);
-                    } else if (source === "jce") {
-                        if (channels.forceBK.has(channel.id)) throw error("JCE is unavailable for this channel", 422);
-                        result = await jce.resolve(channel, window.start, window.end);
-                    } else {
-                        if (Math.max(jceCooldown.get(channel.id) || 0, jceCatchupCooldownUntil) <= host.now()) {
-                            try {
-                                result = await jce.resolve(channel, window.start, window.end);
-                            } catch (e) {
-                                if (e && (e.status === 499 || e.message === "Service stopped")) throw e;
-                                jceCooldown.set(channel.id, host.now() + 300000);
-                                jceCatchupCooldownUntil = host.now() + 300000;
-                                host.log("CATCHUP JCE->BK fallback channel=" + channel.id + " error=" + e.message);
-                                result = await resolveBK(channel, window.start);
-                            }
-                        } else {
-                            result = await resolveBK(channel, window.start);
-                        }
-                    }
-                } else if (source === "jce") {
-                    if (!channels.catchup.has(channel.id) || channels.forceBK.has(channel.id))
-                        throw error("JCE is unavailable for this channel", 422);
-                    const now = Math.floor(host.now() / 1000);
-                    result = await jce.resolve(channel, now - 300, now);
+                    result = await resolveBK(channel, window.start);
                 } else if (source === "bk") result = await resolveBK(channel);
-                else if (source === "device") result = await device.resolve(channel, q.rate || "36p");
-                else if (device.liveIDs[channel.id] && !channels.forceBK.has(channel.id)) {
-                    try {
-                        result = await device.resolve(channel, q.rate || "36p");
-                    } catch (e) {
-                        host.log(
-                            "DEVICE fallback channel=" +
-                            channel.id +
-                            " stage=" +
-                            (e.stage || "device") +
-                            " code=" +
-                            (e.code ?? "none") +
-                            " business=" +
-                            (e.businessCode ?? "none"),
-                        );
-                        result = await resolveBK(channel);
-                        result.fallback = {
-                            from: "device",
-                            stage: e.stage || "device",
-                            code: e.code ?? null,
-                            httpStatus: e.httpStatus ?? null,
-                            businessCode: e.businessCode ?? null,
-                            retryAt: host.now() / 1000 + Math.max(5, device.status().cooldown / 1000),
-                            cause: device.status().lastFailure,
-                            reason: String(e.message)
-                                .replace(/https?:\/\/[^\s]+/g, "[URL]")
-                                .slice(0, 200),
-                        };
+                else if (source === "device") {
+                    result = await device.resolve(channel, q.rate || "36p");
+                    deviceCooldown.delete(channel.id);
+                } else if (device.liveIDs[channel.id] && !channels.forceBK.has(channel.id)) {
+                    const devCd = deviceCooldown.get(channel.id);
+                    let devErr = null;
+                    if (!devCd || devCd.until <= host.now()) {
+                        try {
+                            result = await device.resolve(channel, q.rate || "36p");
+                            deviceCooldown.delete(channel.id);
+                        } catch (e) {
+                            devErr = e;
+                            const cdSec = recordDeviceCooldown(channel.id);
+                            host.log(
+                                "DEVICE fallback channel=" +
+                                channel.id +
+                                " stage=" +
+                                (e.stage || "device") +
+                                " code=" +
+                                (e.code ?? "none") +
+                                " business=" +
+                                (e.businessCode ?? "none") +
+                                " cooldown=" +
+                                cdSec +
+                                "s",
+                            );
+                        }
+                    } else {
+                        devErr = error("Device channel cooling down", 503);
                     }
-                } else if (
-                    channels.catchup.has(channel.id) &&
-                    !channels.forceBK.has(channel.id) &&
-                    (jceCooldown.get(channel.id) || 0) <= host.now()
-                ) {
-                    try {
-                        result = await resolveJCELive(channel);
-                    } catch (e) {
-                        if (e && (e.status === 499 || e.message === "Service stopped")) throw e;
-                        jceCooldown.set(channel.id, host.now() + 300000);
-                        host.log("JCE fallback channel=" + channel.id + " stage=jce");
+                    if (!result) {
                         result = await resolveBK(channel);
-                        result.fallback = {
-                            from: "JCE",
-                            stage: "jce",
-                            retryAt: host.now() / 1000 + 300,
-                            reason: "JCE live window unavailable",
-                        };
+                        if (!result.fallback && devErr) {
+                            const cdEntry = deviceCooldown.get(channel.id);
+                            result.fallback = {
+                                from: "device",
+                                stage: devErr.stage || "device",
+                                code: devErr.code ?? null,
+                                httpStatus: devErr.httpStatus ?? null,
+                                businessCode: devErr.businessCode ?? null,
+                                retryAt: cdEntry ? cdEntry.until / 1000 : host.now() / 1000 + Math.max(5, device.status().cooldown / 1000),
+                                cause: device.status().lastFailure,
+                                reason: String(devErr.message)
+                                    .replace(/https?:\/\/[^\s]+/g, "[URL]")
+                                    .slice(0, 200),
+                            };
+                        }
                     }
                 } else {
                     result = await resolveBK(channel);
-                    if (
-                        channels.catchup.has(channel.id) &&
-                        !channels.forceBK.has(channel.id) &&
-                        (jceCooldown.get(channel.id) || 0) > host.now()
-                    )
-                        result.fallback = {
-                            from: "JCE",
-                            stage: "jce",
-                            retryAt: jceCooldown.get(channel.id) / 1000,
-                            reason: "JCE live window cooling down",
-                        };
                 }
                 if (window) result.window = window;
                 result.channel = { id: channel.id, name: channel.name };
@@ -623,42 +1073,10 @@
             return task;
         }
         // ---- resolve：播放 / 回看解析 ----
-        function needsUncachedJCE(channel, q) {
-            const source = q.source || "auto";
-            if (!["auto", "device", "bk", "jce"].includes(source)) return false;
-            let window = null;
-            try { window = windowQuery(q, Math.floor(host.now() / 1000)); } catch (_) { return false; }
-            if (window && (!channels.catchup.has(channel.id) || ["device", "bk"].includes(source))) return false;
-            const usesJCE = Boolean(window)
-                ? (source === "jce" || (source === "auto" && !channels.forceBK.has(channel.id) && Math.max(jceCooldown.get(channel.id) || 0, jceCatchupCooldownUntil) <= host.now()))
-                : (source === "jce" || (
-                    source === "auto" &&
-                    !(device.liveIDs[channel.id] && !channels.forceBK.has(channel.id)) &&
-                    channels.catchup.has(channel.id) &&
-                    !channels.forceBK.has(channel.id) &&
-                    (jceCooldown.get(channel.id) || 0) <= host.now()
-                ));
-            if (!usesJCE || !channels.catchup.has(channel.id) || channels.forceBK.has(channel.id)) return false;
-            const key = channel.id + "|" + source + "|" + (q.rate || "36p") + "|" + (window ? window.start + ":" + window.end : "live");
-            if (pending.has(key)) return false;
-            const saved = cache.get(key);
-            if (
-                saved &&
-                saved.until > host.now() / 1000 &&
-                saved.result.expiresAt > host.now() / 1000 + 5 &&
-                !(source === "auto" && saved.result.liveWindow && (jceCooldown.get(channel.id) || 0) > host.now())
-            )
-                return false;
-            return true;
-        }
         async function resolvePlayback(request, h) {
             const channel = channels.find(request.channelID);
             if (!channel) throw error("Unknown channel", 404);
             const q = request.query || {};
-            if (request.playbackOwner) {
-                const ticket = jce.supersedeInteractive();
-                if (needsUncachedJCE(channel, q)) await jce.waitInteractiveGate(ticket);
-            }
             const raw = await resolveSource(channel, q);
             const canonicalQuery = {};
             Object.keys(q).sort().forEach((k) => { canonicalQuery[k] = q[k]; });
@@ -699,44 +1117,35 @@
                                 credentialHosts: HOSTS,
                             });
                         } else {
-                            next = raw.liveWindow
-                                ? await refreshJCELive(channel)
-                                : await resolveSource(
-                                    channel,
-                                    Object.assign({}, q, {
-                                        source:
-                                            raw.source === "BK live" || raw.source === "BK catchup"
-                                                ? "bk"
-                                                : raw.source === "device"
-                                                    ? "device"
-                                                    : "jce",
-                                    }),
-                                    true,
-                                );
+                            next = await resolveSource(
+                                channel,
+                                Object.assign({}, q, {
+                                    source: raw.source === "device" ? "device" : "bk",
+                                }),
+                                true,
+                            );
                         }
                         if (next.source !== raw.source) throw error("Source changed; resolve a new media session", 409);
                         const update = Object.assign({}, next, { manifestURL: next.url });
-                        if (!raw.liveWindow) {
-                            update.manifestURLs = next.candidates;
-                            if (next.source === "BK live" || next.source === "BK catchup" || next.source === "JCE")
-                                update.validateFirstSegment = true;
-                        }
+                        update.manifestURLs = next.candidates;
+                        if (next.source === "BK live" || next.source === "BK catchup")
+                            update.validateFirstSegment = true;
                         return update;
                     },
                 };
-                if (raw.liveWindow) options.liveWindow = raw.liveWindow;
-                else {
-                    options.manifestURLs = raw.candidates;
-                    if (raw.source === "BK live" || raw.source === "BK catchup" || raw.source === "JCE")
-                        options.validateFirstSegment = true;
-                }
+                options.manifestURLs = raw.candidates;
+                if (raw.source === "BK live" || raw.source === "BK catchup")
+                    options.validateFirstSegment = true;
                 const opened = h.media.openHLS(options);
                 mediaSources.set(opened.sessionID, {
                     source: raw.source,
                     channelID: channel.id,
-                    liveWindow: !!raw.liveWindow,
+                    liveWindow: false,
                 });
-                media = Object.assign(opened, { expiresAt: h.now() / 1000 + 90, binding });
+                media = Object.assign(opened, {
+                    expiresAt: Math.min(raw.expiresAt || Infinity, h.now() / 1000 + (raw.source === "BK catchup" ? 900 : 90)),
+                    binding,
+                });
                 mediaCache.set(key, media);
                 if (mediaCache.size > 32) {
                     const oldest = mediaCache.keys().next().value;
@@ -1438,7 +1847,7 @@
             context = identity,
         ) {
             const wait = 1000 - (host.now() - lastControl);
-            if (lastControl && wait > 0) await host.scheduler.sleep(wait);
+            if (lastControl && wait > 0 && typeof host?.scheduler?.sleep === "function") await host.scheduler.sleep(wait);
             // app/start must create its fingerprint and timestamp after the pacing wait.
             const payload = typeof body === "function" ? body() : body;
             const additional = typeof extra === "function" ? extra() : extra;
@@ -1778,7 +2187,10 @@
                     !Array.from(mediaLinks.values()).some((v) => v.channelID === key && lastAccess - v.at < 120000)
                 )
                     links.delete(key);
-            if (!links.has(channel.id) && links.size >= 6) throw fail("device/quota", "Device link quota reached");
+            if (!links.has(channel.id) && links.size >= 6) {
+                const oldestKey = links.keys().next().value;
+                if (oldestKey !== undefined) links.delete(oldestKey);
+            }
             const s = await ensure();
             try {
                 const one = await post(
@@ -1803,7 +2215,7 @@
                 const videos = one.data && (one.data.videoList || one.data.videos);
                 if (!Array.isArray(videos)) throw fail("live/01", "Missing videos", resultCode(one));
                 const candidates = videos.filter((v) => v && typeof v.url === "string" && v.url);
-                const video = candidates.find((v) => v.rate === rate) || candidates[0];
+                const video = candidates.find((v) => v.rate === rate) || candidates.find((v) => v.rate === "36p") || candidates[0];
                 if (!video) throw fail("live/01", "No usable video URL");
                 const safeRate = (v) => (/^\d+p$/.test(v || "") ? v : "other");
                 host.log(
@@ -1827,7 +2239,9 @@
                 }
                 s.appSecretUsedAt = host.now();
                 const { vdn, sign, random } = signed;
-                links.set(channel.id, host.now());
+                const doneAt = host.now();
+                links.delete(channel.id);
+                links.set(channel.id, doneAt);
                 return {
                     url: vdn.url,
                     headers: {
@@ -1841,7 +2255,7 @@
                     source: "device",
                     rate: video.rate || "",
                     quality: video.rateName || video.rate || "未验证",
-                    expiresAt: host.now() / 1000 + 60,
+                    expiresAt: doneAt / 1000 + 60,
                     candidates: [vdn.url],
                     resolutionVerified: false,
                 };
@@ -1864,6 +2278,7 @@
             for (const [id, value] of mediaLinks) if (now - value.at >= 120000) mediaLinks.delete(id);
             mediaLinks.set(event.sessionID, { channelID: event.channelID, at: now });
             lastAccess = now;
+            links.delete(event.channelID);
             links.set(event.channelID, now);
         }
         function persist() {
@@ -1937,500 +2352,11 @@
     }
 
     /*
-     * ④ JCE 协议 createJCEProtocol() —— 脚本内部模块，只由服务入口调用，宿主不直接调用。
-     *
-     */
-    function createJCEProtocol() {
-        let host,
-            guid,
-            identity,
-            flow = Promise.resolve(),
-            lastRequestAt = -Infinity,
-            lastPlaybackSuccessAt = -Infinity,
-            inFlight = false,
-            interactiveTicket = 0,
-            gateWaiter = null,
-            pacingWaiter = null;
-        const PLAYBACK_PRIMARY_HOST = /^(https?:\/\/)tlivecloud-playback-cdn(\.ysp\.cctv\.cn(?=[/?#]|$))/i;
-        const PLAYBACK_COOLDOWN_MS = 10200;
-        const GATE_TIMER = "jce-gate";
-        const PACING_TIMER = "jce-pacing";
-        function be(value, n) {
-            const out = [];
-            for (let i = n - 1; i >= 0; i--) out.push(Math.floor(value / Math.pow(256, i)) & 255);
-            return out;
-        }
-        function W() {
-            this.b = [];
-        }
-        W.prototype.head = function (type, tag) {
-            this.b.push(tag < 15 ? (tag << 4) | type : 240 | type);
-            if (tag >= 15) this.b.push(tag);
-        };
-        W.prototype.number = function (v, tag) {
-            if (!Number.isSafeInteger(v)) throw new Error("JCE integer outside safe range");
-            if (v === 0) {
-                this.head(12, tag);
-                return;
-            }
-            const n =
-                v >= -128 && v <= 127 ? 1 : v >= -32768 && v <= 32767 ? 2 : v >= -2147483648 && v <= 2147483647 ? 4 : 8;
-            this.head({ 1: 0, 2: 1, 4: 2, 8: 3 }[n], tag);
-            this.b.push(...be(v, n));
-        };
-        function utf8(s) {
-            const text = unescape(encodeURIComponent(s));
-            return Array.from(text, (c) => c.charCodeAt(0));
-        }
-        function text(b) {
-            let s = "";
-            for (let i = 0; i < b.length; i += 4096) {
-                s += String.fromCharCode.apply(null, b.slice(i, i + 4096));
-            }
-            return decodeURIComponent(escape(s));
-        }
-        W.prototype.string = function (value, tag) {
-            const b = utf8(value);
-            this.head(b.length > 255 ? 7 : 6, tag);
-            this.b.push(...be(b.length, b.length > 255 ? 4 : 1), ...b);
-        };
-        W.prototype.bytes = function (b, tag) {
-            this.head(13, tag);
-            this.head(0, 0);
-            this.number(b.length, 0);
-            this.b.push(...b);
-        };
-        W.prototype.struct = function (fn, tag) {
-            this.head(10, tag);
-            fn(this);
-            this.head(11, 0);
-        };
-        function R(bytes) {
-            this.b = bytes;
-            this.p = 0;
-        }
-        R.prototype.get = function (n) {
-            if (!Number.isInteger(n) || n < 0 || n > 2097152 || this.p + n > this.b.length)
-                throw new Error("Truncated JCE");
-            const out = this.b.slice(this.p, this.p + n);
-            this.p += n;
-            return out;
-        };
-        R.prototype.num = function (n, signed) {
-            const a = this.get(n);
-            let v = signed && a[0] & 128 ? -1 : 0;
-            for (const c of a) v = v * 256 + c;
-            if (!Number.isSafeInteger(v)) throw new Error("JCE integer outside safe range");
-            return v;
-        };
-        R.prototype.head = function () {
-            const b = this.num(1, false);
-            return [b & 15, b >> 4 === 15 ? this.num(1, false) : b >> 4];
-        };
-        R.prototype.field = function (depth) {
-            const [t] = this.head();
-            return this.value(t, depth + 1);
-        };
-        R.prototype.value = function (t, depth) {
-            if (depth > 32) throw new Error("JCE nesting limit");
-            if (t <= 3) return this.num([1, 2, 4, 8][t], true);
-            if (t === 4 || t === 5) {
-                const b = this.get(t === 4 ? 4 : 8);
-                const dv = new DataView(new Uint8Array(b).buffer);
-                return t === 4 ? dv.getFloat32(0) : dv.getFloat64(0);
-            }
-            if (t === 6 || t === 7) {
-                const b = this.get(this.num(t === 6 ? 1 : 4, false));
-                if (b.length > 65536) throw new Error("JCE string limit");
-                return text(b);
-            }
-            if (t === 8 || t === 9) {
-                const n = this.field(depth);
-                if (!Number.isInteger(n) || n < 0 || n > 4096) throw new Error("JCE collection limit");
-                const out = t === 9 ? [] : {};
-                for (let i = 0; i < n; i++) {
-                    if (t === 9) out.push(this.field(depth));
-                    else {
-                        const k = this.field(depth);
-                        out[k] = this.field(depth);
-                    }
-                }
-                return out;
-            }
-            if (t === 10) return this.struct(depth + 1);
-            if (t === 12) return 0;
-            if (t === 13) {
-                const [sub] = this.head();
-                if (sub !== 0) throw new Error("Invalid JCE byte array");
-                return this.get(this.field(depth));
-            }
-            throw new Error("Unsupported JCE type " + t);
-        };
-        R.prototype.struct = function (depth = 0) {
-            if (depth > 32) throw new Error("JCE nesting limit");
-            const out = {};
-            while (this.p < this.b.length) {
-                const [t, tag] = this.head();
-                if (t === 11) return out;
-                out[tag] = this.value(t, depth + 1);
-            }
-            return out;
-        };
-        function qua(w, id) {
-            w.string("3.2.7.26212", 0);
-            w.string("302070", 1);
-            [1080, 2400, 3].forEach((v, i) => w.number(v, i + 2));
-            w.string("12", 5);
-            w.number(1, 6);
-            w.number(1, 7);
-            w.number(420, 8);
-            w.string("10070", 9);
-            for (let i = 10; i < 15; i++) w.string("", i);
-            w.struct((s) => {
-                s.number(0, 0);
-                s.number(0, 1);
-                s.string("", 2);
-            }, 15);
-            for (let i = 16; i < 19; i++) w.string("", i);
-            w.struct((s) => {
-                s.number(0, 0);
-                s.head(4, 1);
-                s.b.push(0, 0, 0, 0);
-                s.head(4, 2);
-                s.b.push(0, 0, 0, 0);
-                s.head(5, 3);
-                s.b.push(0, 0, 0, 0, 0, 0, 0, 0);
-            }, 19);
-            w.string(id.slice(0, 16), 20);
-            w.string("Pixel 6", 21);
-            w.number(1, 22);
-            for (let i = 23; i < 27; i++) w.number(0, i);
-            w.string("", 27);
-            w.string("", 28);
-            w.string(id, 29);
-        }
-        function toBase64(bytes, h) {
-            return h.bytes.convert(bytes.map((b) => b.toString(16).padStart(2, "0")).join(""), "hex", "base64");
-        }
-        function fromBase64(value, h) {
-            const hex = h.bytes.convert(value, "base64", "hex");
-            return hex.match(/../g)?.map((v) => parseInt(v, 16)) || [];
-        }
-        function wrap(body, id, reqid, h) {
-            const w = new W();
-            w.struct((s) => {
-                s.number(reqid, 0);
-                s.number(25312, 1);
-                s.struct((v) => qua(v, id), 2);
-                s.string("1200013", 3);
-                s.string(id, 4);
-                s.head(9, 5);
-                s.number(0, 0);
-                s.struct(() => { }, 6);
-                s.head(9, 7);
-                s.number(0, 0);
-                [8, 9, 10].forEach((t) => s.number(0, t));
-            }, 0);
-            w.bytes(body, 1);
-            const inner = [38, ...be(w.b.length + 17, 4), 1, ...Array(10).fill(0), ...w.b, 40];
-            const compressed = fromBase64(h.crypto.gzip(toBase64(inner, h)), h);
-            // prettier-ignore
-            const out = [
-                19, 0, 0, 0, 0, ...be(2, 2), ...be(65281, 2), ...be(25312, 2), 0, 0, ...be(reqid, 8), ...be(531, 4),
-                ...be(10012, 4), ...Array(8).fill(0), ...utf8(id), 1, ...be(302070, 4), ...Array(6).fill(0), 0, 0,
-                0, 0, 0, ...be(inner.length, 4), ...compressed, 3,
-            ];
-            out.splice(1, 4, ...be(out.length, 4));
-            return out;
-        }
-        function unwrap(bytes, h) {
-            if (bytes.length < 90 || bytes[0] !== 19 || bytes[bytes.length - 1] !== 3)
-                throw new Error("Invalid QMF response");
-            const length = new R(bytes.slice(1, 5)).num(4, false);
-            if (length !== bytes.length) throw new Error("QMF length mismatch");
-            const flags = new R(bytes.slice(21, 25)).num(4, false);
-            let payload = bytes.slice(89, -1);
-            if (flags & 2) payload = fromBase64(h.crypto.gunzip(toBase64(payload, h)), h);
-            if (payload[0] !== 38 || payload[payload.length - 1] !== 40) throw new Error("Invalid QMF inner payload");
-            const root = new R(payload.slice(16, -1)).struct();
-            if (!Array.isArray(root[1])) throw new Error("Missing JCE body");
-            return new R(root[1]).struct();
-        }
-        function playbackQua(w, idObj) {
-            w.string("3.5.8.23890", 0);
-            w.string("23890", 1);
-            [1125, 2436, 5].forEach((v, i) => w.number(v, i + 2));
-            w.string("sysver=ios27.2&device=iPhone&modify_time=&lang=zh_CN", 5);
-            w.number(1, 6);
-            w.number(0, 7);
-            w.number(0, 8);
-            w.string("50001", 9);
-            for (let i = 10; i < 15; i++) w.string("", i);
-            w.struct((s) => {
-                s.number(0, 0);
-                s.number(0, 1);
-                s.string("", 2);
-            }, 15);
-            w.string(idObj.tag20, 16);
-            w.string("", 17);
-            w.string("", 18);
-            w.string(idObj.tag20, 20);
-            w.string("Unknown iPhone", 21);
-            w.number(1, 22);
-            w.number(0, 23);
-            w.number(1, 24);
-            w.number(0, 25);
-            w.number(0, 26);
-            w.string("", 27);
-            w.string("", 28);
-            w.string(idObj.tag29, 29);
-        }
-        function validIdentity(idObj) {
-            return idObj && typeof idObj.guid === "string" && /^[0-9a-f]{32}$/.test(idObj.guid) &&
-                typeof idObj.tag20 === "string" && /^[0-9a-f]{8}-[0-9a-f]{4}-4[0-9a-f]{3}-[89ab][0-9a-f]{3}-[0-9a-f]{12}$/i.test(idObj.tag20) &&
-                typeof idObj.tag29 === "string" && /^[0-9a-f]{36}$/.test(idObj.tag29);
-        }
-        function wrapPlayback(body, idObj, reqid, h) {
-            if (!Array.isArray(body) || !validIdentity(idObj))
-                throw new Error("Invalid JCE playback identity or body");
-            const w = new W();
-            w.struct((s) => {
-                s.number(reqid, 0);
-                s.number(25312, 1);
-                s.struct((v) => playbackQua(v, idObj), 2);
-                s.string("1200013", 3);
-                s.string(idObj.guid, 4);
-                [8, 9, 10].forEach((t) => s.number(0, t));
-                s.struct((v) => v.number(1, 0), 12);
-            }, 0);
-            w.bytes(body, 1);
-            w.struct((s) => s.number(0, 0), 2);
-            const inner = [38, ...be(w.b.length + 17, 4).reverse(), 1, ...Array(10).fill(0), ...w.b, 40];
-            const compressed = fromBase64(h.crypto.gzip(toBase64(inner, h)), h);
-            const out = [
-                19, 0, 0, 0, 0, ...be(2, 2), ...be(65281, 2), ...be(25312, 2), 0, 0,
-                ...be(reqid, 8), ...be(531, 4), ...be(10012, 4), ...Array(8).fill(0),
-                ...utf8(idObj.guid), 1, ...be(302070, 4), ...Array(6).fill(0), 0, 0,
-                0, 0, 0, ...be(inner.length, 4), ...compressed, 3,
-            ];
-            out.splice(1, 4, ...be(out.length, 4));
-            return out;
-        }
-        function playbackCandidates(url) {
-            if (typeof url !== "string") return [];
-            if (!PLAYBACK_PRIMARY_HOST.test(url)) return [url];
-            return [url, url.replace(PLAYBACK_PRIMARY_HOST, "$1bktlivecloud-playback-cdn$2")];
-        }
-        function initIdentity(h) {
-            const hex = (v, n) => typeof v === "string" && new RegExp("^[a-f0-9]{" + n + "}$", "i").test(v);
-            const uuid = (v) => typeof v === "string" && /^[a-f0-9]{8}-[a-f0-9]{4}-4[a-f0-9]{3}-[89ab][a-f0-9]{3}-[a-f0-9]{12}$/i.test(v);
-            try {
-                const raw = h.storage.get("liveinfo-identity");
-                const saved = typeof raw === "string" ? JSON.parse(raw) : raw;
-                if (saved && hex(saved.guid, 32) && uuid(saved.tag20) && hex(saved.tag29, 36)) {
-                    guid = saved.guid.toLowerCase();
-                    return { guid, tag20: saved.tag20.toUpperCase(), tag29: saved.tag29.toLowerCase() };
-                }
-            } catch (_) { /* Optional full identity read. */ }
-            let legacy = null;
-            try { legacy = h.storage.get("jce-guid"); } catch (_) { /* Optional legacy read. */ }
-            guid = hex(legacy, 32) ? legacy.toLowerCase() : h.randomHex(16).toLowerCase();
-            try { if (!hex(legacy, 32)) h.storage.set("jce-guid", guid); } catch (_) { /* Ignore storage error. */ }
-            const id = h.randomHex(16).toLowerCase();
-            const tag20 = (id.slice(0, 8) + "-" + id.slice(8, 12) + "-4" + id.slice(13, 16) + "-" +
-                ((parseInt(id[16], 16) & 3) | 8).toString(16) + id.slice(17, 20) + "-" + id.slice(20)).toUpperCase();
-            const full = { guid, tag20, tag29: h.randomHex(18).toLowerCase() };
-            try { h.storage.set("liveinfo-identity", JSON.stringify(full)); } catch (_) { /* Ignore storage error. */ }
-            return full;
-        }
-        function sleepNamed(timerName, ms) {
-            if (!(ms > 0) || !host?.scheduler) return Promise.resolve();
-            if (typeof host.scheduler.every === "function" && typeof host.scheduler.cancel === "function") {
-                return new Promise((done, reject) => {
-                    pacingWaiter = { timerName, reject };
-                    host.scheduler.every(timerName, Math.max(1000, Math.ceil(ms)), () => {
-                        host.scheduler.cancel(timerName);
-                        if (pacingWaiter && pacingWaiter.timerName === timerName) pacingWaiter = null;
-                        done();
-                    });
-                });
-            }
-            return typeof host.scheduler.sleep === "function" ? host.scheduler.sleep(ms) : Promise.resolve();
-        }
-        function cooldownRemainingMs() {
-            return Math.max(0, PLAYBACK_COOLDOWN_MS - (host.now() - lastPlaybackSuccessAt));
-        }
-        function cancelGateWaiter(message) {
-            if (host?.scheduler?.cancel) host.scheduler.cancel(GATE_TIMER);
-            if (!gateWaiter) return;
-            const current = gateWaiter;
-            gateWaiter = null;
-            const err = new Error(message || "Superseded by newer playback request");
-            err.status = 499;
-            current.reject(err);
-        }
-        function armGateTimer(delayMs) {
-            if (!gateWaiter) return;
-            const waitMs = Math.max(1000, Math.ceil(delayMs) + 50);
-            if (host?.scheduler?.every && host?.scheduler?.cancel) {
-                host.scheduler.every(GATE_TIMER, waitMs, () => {
-                    host.scheduler.cancel(GATE_TIMER);
-                    if (!gateWaiter) return;
-                    const ready = gateWaiter;
-                    gateWaiter = null;
-                    ready.resolve();
-                });
-            } else if (host?.scheduler?.sleep) {
-                const token = gateWaiter.ticket;
-                host.scheduler.sleep(waitMs).then(() => {
-                    if (gateWaiter && gateWaiter.ticket === token) {
-                        const ready = gateWaiter;
-                        gateWaiter = null;
-                        ready.resolve();
-                    }
-                });
-            } else {
-                const ready = gateWaiter;
-                gateWaiter = null;
-                ready.resolve();
-            }
-        }
-        function supersedeInteractive() {
-            const ticket = ++interactiveTicket;
-            cancelGateWaiter("Superseded by newer playback request");
-            return ticket;
-        }
-        function waitInteractiveGate(ticket) {
-            if (ticket !== interactiveTicket) {
-                const err = new Error("Superseded by newer playback request");
-                err.status = 499;
-                return Promise.reject(err);
-            }
-            const remaining = cooldownRemainingMs();
-            if (!inFlight && remaining <= 0) return Promise.resolve();
-            return new Promise((resolveGate, rejectGate) => {
-                gateWaiter = { ticket, resolve: resolveGate, reject: rejectGate };
-                // If an earlier JCE HTTP request is currently in flight, its finally block will arm the exact post-response cooldown.
-                if (!inFlight) armGateTimer(remaining);
-            });
-        }
-        // ---- 请求一次播放地址 ----
-        async function sendPlaybackRequest(bodyBytes) {
-            const cooldownWait = cooldownRemainingMs();
-            if (cooldownWait > 0) await sleepNamed(PACING_TIMER, cooldownWait);
-            const reqid = host.now() & 2147483647;
-            const packet = validIdentity(identity)
-                ? wrapPlayback(bodyBytes, identity, reqid, host)
-                : wrap(bodyBytes, guid, reqid, host);
-            const response = await host.http.request({
-                url: "https://jacc.ysp.cctv.cn",
-                method: "POST",
-                headers: { "Content-Type": "application/octet-stream" },
-                body: toBase64(packet, host),
-                bodyEncoding: "base64",
-                responseEncoding: "base64",
-                timeoutSeconds: 15,
-            });
-            lastRequestAt = host.now();
-            if (response.status < 200 || response.status >= 300) throw new Error("JCE HTTP " + response.status);
-            return unwrap(fromBase64(response.body, host), host);
-        }
-        async function request(channel, start, end) {
-            const w = new W();
-            w.string(channel.livePID, 0);
-            w.string(channel.channelID, 1);
-            w.number(start, 2);
-            w.number(end, 3);
-            w.string(channel.definition || "fhd", 4);
-            let value = await sendPlaybackRequest(w.b);
-            if (value[0] === 35005) {
-                lastPlaybackSuccessAt = host.now();
-                await sleepNamed(PACING_TIMER, PLAYBACK_COOLDOWN_MS);
-                value = await sendPlaybackRequest(w.b);
-                if (value[0] === 35005) lastPlaybackSuccessAt = host.now();
-            }
-            if (value[0] !== undefined && value[0] !== 0) throw new Error("JCE business code " + value[0]);
-            const url = value[2];
-            if (typeof url !== "string" || !/^https?:\/\//.test(url)) throw new Error("JCE returned no manifest");
-            if (/^https?:\/\/liverecord\.video\.cloud\.cctv\.com(?:[/:]|$)/i.test(url)) {
-                lastPlaybackSuccessAt = host.now();
-                throw new Error("JCE returned an unavailable CDN host");
-            }
-            lastPlaybackSuccessAt = host.now();
-            return {
-                url,
-                candidates: playbackCandidates(url),
-                headers: validIdentity(identity)
-                    ? { "User-Agent": "qqlive", UID: identity.guid }
-                    : { "User-Agent": "Mozilla/5.0" },
-                source: "JCE",
-                quality: channel.definition || "fhd",
-                expiresAt: host.now() / 1000 + 60,
-                resolutionVerified: false,
-            };
-        }
-        // 服务入口调用：排队串行，控制请求频率。
-        function resolve(channel, start, end) {
-            const task = flow.then(async () => {
-                inFlight = true;
-                try {
-                    const wait = 700 + Math.floor(Math.random() * 100) - (host.now() - lastRequestAt);
-                    if (wait > 0) await sleepNamed(PACING_TIMER, wait);
-                    return await request(channel, start, end);
-                } finally {
-                    inFlight = false;
-                    lastRequestAt = host.now();
-                    if (gateWaiter) {
-                        const rem = cooldownRemainingMs();
-                        armGateTimer(rem > 0 ? rem : 1000);
-                    }
-                }
-            });
-            flow = task.then(
-                () => undefined,
-                () => undefined,
-            );
-            return task;
-        }
-        // ---- 导出给服务入口 ----
-        return {
-            start: (h) => {
-                host = h;
-                flow = Promise.resolve();
-                lastRequestAt = -Infinity;
-                lastPlaybackSuccessAt = -Infinity;
-                inFlight = false;
-                interactiveTicket = 0;
-                gateWaiter = null;
-                pacingWaiter = null;
-                identity = initIdentity(h);
-            },
-            stop: () => {
-                cancelGateWaiter("Service stopped");
-                if (host?.scheduler?.cancel) host.scheduler.cancel(PACING_TIMER);
-                if (pacingWaiter) {
-                    const current = pacingWaiter;
-                    pacingWaiter = null;
-                    const err = new Error("Service stopped");
-                    err.status = 499;
-                    current.reject(err);
-                }
-                inFlight = false;
-            },
-            supersedeInteractive,
-            waitInteractiveGate,
-            resolve,
-            // 仅供测试。
-            testing: { W, R, wrap, wrapPlayback, playbackCandidates, unwrap, toBase64, fromBase64 },
-        };
-    }
-
-    /*
-     * ⑤ 频道表 createChannelTable() —— 纯数据，Device / BK / JCE 和服务入口共用。
+     * ④ 频道表 createChannelTable() —— 纯数据，Device / BK 和服务入口共用。
      *
      */
     function createChannelTable() {
-        // ---- 频道：id、名称、分组、台标、清晰度；channelID / livePID 是 BK 与 JCE 请求用的上游编号 ----
+        // ---- 频道：id、名称、分组、台标、清晰度；channelID / livePID 是 BK 请求用的上游编号 ----
         // aliases：频道别名 → 正式 id（例如 "zhejiangws" → "zjws"）。
         var METADATA = {
             "channels": [

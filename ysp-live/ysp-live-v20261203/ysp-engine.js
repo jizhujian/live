@@ -3,8 +3,8 @@ const https = require('https');
 const crypto = require('crypto');
 const url = require('url');
 
-const VERSION = '20261124';
-const ALLOWED_SUFFIXES = ['.cctv.cn', '.cctv.com', '.cctvpic.com', '.citvc.com', '.yangshipin.cn', '.cntv.cn', '.cntv.com', '.myqcloud.com', '.qqlive.com', '.gtimg.cn', '.smtcdns.net', '.smtcdns.com', '.tcdnlive.com', '.alicdn.com', '.alikunlun.com', '.wscdns.com', '.chinanetcenter.com', '.bdydns.com', '.ksyungslb.com', '.ks-cdn.com'];
+const VERSION = '20261203';
+const ALLOWED_SUFFIXES = ['.cctv.cn', '.cctv.com', '.cctv.com.cn', '.cctvpic.com', '.citvc.com', '.yangshipin.cn', '.cntv.cn', '.cntv.com', '.cgtn.com', '.qqlive.com', '.myqcloud.com', '.gtimg.cn', '.smtcdns.net', '.smtcdns.com', '.tcdnlive.com', '.txlivecdn.com', '.tcdnos.com', '.tcdnos.net', '.dnsv1.com', '.apdcdn.com', '.ovscdns.net', '.ovscdns.com', '.dayugslb.com', '.cdntips.com', '.cdntips.net', '.qcloudcdn.com', '.alicdn.com', '.alikunlun.com', '.alikunlun.net', '.wscdns.com', '.wsdvs.com', '.wsglb0.com', '.lxdns.com', '.chinanetcenter.com', '.bdydns.com', '.bcelive.com', '.ksyungslb.com', '.ks-cdn.com', '.ksyuncdn.com', '.myhwcdn.com', '.hwcdn.net', '.hc-cdn.com', '.hc-cdn.cn', '.volccdn.com', '.bytefcdn.com', '.volcvideo.com', '.jdgslb.com', '.ctyuncdn.cn', '.ctdns.cn'];
 const MAX_TEXT_BYTES = 5 * 1024 * 1024;
 const MAX_SEGMENT_BYTES = 35 * 1024 * 1024;
 const GATEWAY_PORT = Number(process.env.YSP_GATEWAY_PORT || 0);
@@ -372,19 +372,32 @@ function httpGetBuffer(targetUrl, headers = {}, depth = 0) {
   });
 }
 
+const playurlCache = new Map();
 const playlistCache = new Map();
+const segmentWindows = new Map();
+const inflightLive = new Map();
 
-async function resolveChannelLive(slug) {
-  const canonical = ALIAS_MAP[slug] || slug;
-  const meta = CHANNELS[canonical];
-  if (!meta) return null;
+function buildAltSegmentUrls(targetUrl) {
+  const urls = [targetUrl];
+  try {
+    const u = new url.URL(targetUrl);
+    const host = (u.hostname || '').toLowerCase();
+    let altHost = '';
+    if (host === 'outlivecloud-cdn.ysp.cctv.cn') altHost = 'bkoutlivecloud-cdn.ysp.cctv.cn';
+    else if (host === 'bkoutlivecloud-cdn.ysp.cctv.cn') altHost = 'outlivecloud-cdn.ysp.cctv.cn';
+    else if (host === 'tlivecloud-playback-cdn.ysp.cctv.cn') altHost = 'bktlivecloud-playback-cdn.ysp.cctv.cn';
+    else if (host === 'bktlivecloud-playback-cdn.ysp.cctv.cn') altHost = 'tlivecloud-playback-cdn.ysp.cctv.cn';
+    if (altHost) {
+      u.hostname = altHost;
+      const altUrl = u.toString();
+      if (isAllowedUrl(altUrl) && altUrl !== targetUrl) urls.push(altUrl);
+    }
+  } catch (e) {}
+  return urls;
+}
 
-  const cached = playlistCache.get(canonical);
+async function fetchFreshPlayUrl(canonical, meta) {
   const now = Date.now();
-  if (cached && now - cached.time < 30000) {
-    return cached.playlist;
-  }
-
   const guid = base36(now) + '_' + randStr(13);
   const cookie = ['guid=' + guid, 'versionName=99.99.99', 'versionCode=999999', 'vplatform=109', 'platformVersion=Chrome', 'deviceModel=148', 'newLogin=1', 'pc_version=1.1.16'].join('; ');
 
@@ -483,45 +496,22 @@ async function resolveChannelLive(slug) {
   if (liveJson.data.extended_param) {
     playurl += liveJson.data.extended_param;
   }
+  playurlCache.set(canonical, { playurl, time: Date.now() });
+  return playurl;
+}
 
-  const m3u8Headers = {
-    'User-Agent': 'Mozilla/5.0 (Macintosh; Intel Mac OS X 10_15_7) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/148.0.0.0 Safari/537.36',
-    'Referer': 'https://www.yangshipin.cn/'
-  };
-  let m3u8Res = await httpGet(playurl, m3u8Headers);
+function buildRollingLivePlaylist(canonical, rawM3u8, basePlayUrl) {
+  const lines = rawM3u8.split('\n');
+  let extVersion = 3;
+  let targetDuration = 6;
+  let mediaSequence = 0;
+  let pendingExt = [];
+  let pendingDiscontinuity = false;
+  let lastInf = null;
+  let lastDurCeil = 4;
+  const parsedSegments = [];
+  const rawFallback = [];
 
-  if (m3u8Res.statusCode !== 200 || !m3u8Res.data.includes('#EXTM3U')) {
-    throw new Error('invalid upstream m3u8');
-  }
-
-  let basePlayUrl = m3u8Res.finalUrl || playurl;
-  if (m3u8Res.data.includes('#EXT-X-STREAM-INF:') && !/#EXT-X-MEDIA:[^\n]*URI="/.test(m3u8Res.data)) {
-    const vLines = m3u8Res.data.split('\n').map(s => s.trim()).filter(Boolean);
-    let bestBw = -1;
-    let bestUri = null;
-    for (let i = 0; i < vLines.length - 1; i++) {
-      if (vLines[i].startsWith('#EXT-X-STREAM-INF:') && !vLines[i + 1].startsWith('#')) {
-        const bwMatch = vLines[i].match(/(?:^|,)BANDWIDTH=(\d+)(?:,|$)/);
-        const bw = bwMatch ? Number(bwMatch[1]) : 0;
-        if (bw > bestBw) {
-          bestBw = bw;
-          bestUri = vLines[i + 1];
-        }
-      }
-    }
-    if (bestUri) {
-      const childUrl = new url.URL(bestUri, basePlayUrl).toString();
-      if (!isAllowedUrl(childUrl)) throw new Error('forbidden variant url');
-      m3u8Res = await httpGet(childUrl, m3u8Headers);
-      if (m3u8Res.statusCode !== 200 || !m3u8Res.data.includes('#EXTM3U')) {
-        throw new Error('invalid upstream variant m3u8');
-      }
-      basePlayUrl = m3u8Res.finalUrl || childUrl;
-    }
-  }
-
-  const lines = m3u8Res.data.split('\n');
-  const outLines = [];
   for (const line of lines) {
     let trimmed = line.trim();
     if (!trimmed) continue;
@@ -529,19 +519,180 @@ async function resolveChannelLive(slug) {
       if (trimmed.startsWith('#EXT-X-') && trimmed.includes('URI="')) {
         trimmed = trimmed.replace(/([:,]URI=")([^"]+)(")/g, (_, p1, p2, p3) => p1 + new url.URL(p2, basePlayUrl).toString() + p3);
       }
-      outLines.push(trimmed);
+      rawFallback.push(trimmed);
+      if (trimmed === '#EXTM3U' || trimmed.startsWith('#EXT-X-ENDLIST')) continue;
+      if (trimmed.startsWith('#EXT-X-VERSION:')) {
+        const v = Number(trimmed.split(':')[1]);
+        if (Number.isFinite(v) && v > 0) extVersion = Math.floor(v);
+        continue;
+      }
+      if (trimmed.startsWith('#EXT-X-TARGETDURATION:')) {
+        const td = Number(trimmed.split(':')[1]);
+        if (Number.isFinite(td) && td > 0) targetDuration = Math.ceil(td);
+        continue;
+      }
+      if (trimmed.startsWith('#EXT-X-MEDIA-SEQUENCE:')) {
+        const seq = Number(trimmed.split(':')[1]);
+        if (Number.isFinite(seq) && seq >= 0) mediaSequence = Math.floor(seq);
+        continue;
+      }
+      if (trimmed === '#EXT-X-DISCONTINUITY') {
+        pendingDiscontinuity = true;
+        continue;
+      }
+      if (trimmed.startsWith('#EXTINF:')) {
+        lastInf = trimmed;
+        const dm = trimmed.slice(8).split(',')[0];
+        const dVal = Number(dm);
+        lastDurCeil = Number.isFinite(dVal) && dVal > 0 ? Math.ceil(dVal) : 4;
+        continue;
+      }
+      pendingExt.push(trimmed);
     } else {
       let fullSegUrl = trimmed;
       if (!fullSegUrl.startsWith('http://') && !fullSegUrl.startsWith('https://')) {
         fullSegUrl = new url.URL(trimmed, basePlayUrl).toString();
       }
-      outLines.push('http://127.0.0.1:' + PORT + '/segment?url=' + encodeURIComponent(fullSegUrl));
+      rawFallback.push('http://127.0.0.1:' + PORT + '/segment?url=' + encodeURIComponent(fullSegUrl));
+      let segKey = fullSegUrl;
+      try {
+        const su = new url.URL(fullSegUrl);
+        segKey = su.pathname.split('/').pop() || fullSegUrl;
+      } catch (e) {}
+      parsedSegments.push({
+        key: segKey,
+        inf: lastInf || ('#EXTINF:' + lastDurCeil + ','),
+        durationCeil: lastDurCeil,
+        url: fullSegUrl,
+        extLines: pendingExt,
+        discontinuity: pendingDiscontinuity
+      });
+      pendingExt = [];
+      pendingDiscontinuity = false;
+      lastInf = null;
     }
   }
 
-  const finalPlaylist = outLines.join('\n') + '\n';
-  playlistCache.set(canonical, { playlist: finalPlaylist, time: now });
-  return finalPlaylist;
+  if (parsedSegments.length === 0) {
+    return rawFallback.join('\n') + '\n';
+  }
+
+  let win = segmentWindows.get(canonical);
+  if (!win || !Array.isArray(win.items) || win.items.length === 0) {
+    const trimmedInit = parsedSegments.slice(-12);
+    const dropInit = Math.max(0, parsedSegments.length - trimmedInit.length);
+    win = {
+      items: trimmedInit,
+      seqBase: mediaSequence + dropInit
+    };
+  } else {
+    const oldIdx = win.items.findIndex(it => it.key === parsedSegments[0].key);
+    if (oldIdx >= 0) {
+      const merged = win.items.slice(0, oldIdx).concat(parsedSegments);
+      const overflow = Math.max(0, merged.length - 12);
+      if (overflow > 0) win.seqBase += overflow;
+      win.items = merged.slice(overflow);
+    } else {
+      win.seqBase += win.items.length;
+      const resetItems = parsedSegments.slice(-12);
+      resetItems[0] = { ...resetItems[0], discontinuity: true };
+      win.items = resetItems;
+    }
+  }
+  segmentWindows.set(canonical, win);
+
+  const maxDur = Math.max(targetDuration, ...win.items.map(it => it.durationCeil || 4), 4);
+  const outLines = [
+    '#EXTM3U',
+    '#EXT-X-VERSION:' + extVersion,
+    '#EXT-X-TARGETDURATION:' + maxDur,
+    '#EXT-X-MEDIA-SEQUENCE:' + win.seqBase
+  ];
+  for (const item of win.items) {
+    if (item.discontinuity) outLines.push('#EXT-X-DISCONTINUITY');
+    for (const extra of item.extLines) outLines.push(extra);
+    outLines.push(item.inf);
+    outLines.push('http://127.0.0.1:' + PORT + '/segment?url=' + encodeURIComponent(item.url));
+  }
+  return outLines.join('\n') + '\n';
+}
+
+async function resolveChannelLive(slug) {
+  const canonical = ALIAS_MAP[slug] || slug;
+  const meta = CHANNELS[canonical];
+  if (!meta) return null;
+
+  const cached = playlistCache.get(canonical);
+  const now = Date.now();
+  if (cached && now - cached.time < 3000) {
+    return cached.playlist;
+  }
+
+  if (inflightLive.has(canonical)) {
+    return inflightLive.get(canonical);
+  }
+
+  const work = (async () => {
+    const m3u8Headers = {
+      'User-Agent': 'Mozilla/5.0 (Macintosh; Intel Mac OS X 10_15_7) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/148.0.0.0 Safari/537.36',
+      'Referer': 'https://www.yangshipin.cn/'
+    };
+
+    const cachedPlay = playurlCache.get(canonical);
+    let fromCache = !!(cachedPlay && Date.now() - cachedPlay.time < 25000);
+    let playurl = fromCache ? cachedPlay.playurl : await fetchFreshPlayUrl(canonical, meta);
+    let m3u8Res = await httpGet(playurl, m3u8Headers).catch(() => null);
+
+    if (!m3u8Res || m3u8Res.statusCode !== 200 || !m3u8Res.data.includes('#EXTM3U')) {
+      playurlCache.delete(canonical);
+      if (fromCache) {
+        playurl = await fetchFreshPlayUrl(canonical, meta);
+        m3u8Res = await httpGet(playurl, m3u8Headers);
+      }
+      if (!m3u8Res || m3u8Res.statusCode !== 200 || !m3u8Res.data.includes('#EXTM3U')) {
+        throw new Error('invalid upstream m3u8');
+      }
+    }
+
+    let basePlayUrl = m3u8Res.finalUrl || playurl;
+    if (m3u8Res.data.includes('#EXT-X-STREAM-INF:') && !/#EXT-X-MEDIA:[^\n]*URI="/.test(m3u8Res.data)) {
+      const vLines = m3u8Res.data.split('\n').map(s => s.trim()).filter(Boolean);
+      let bestBw = -1;
+      let bestUri = null;
+      for (let i = 0; i < vLines.length - 1; i++) {
+        if (vLines[i].startsWith('#EXT-X-STREAM-INF:') && !vLines[i + 1].startsWith('#')) {
+          const bwMatch = vLines[i].match(/(?:^|,)BANDWIDTH=(\d+)(?:,|$)/);
+          const bw = bwMatch ? Number(bwMatch[1]) : 0;
+          if (bw > bestBw) {
+            bestBw = bw;
+            bestUri = vLines[i + 1];
+          }
+        }
+      }
+      if (bestUri) {
+        const childUrl = new url.URL(bestUri, basePlayUrl).toString();
+        if (!isAllowedUrl(childUrl)) throw new Error('forbidden variant url');
+        m3u8Res = await httpGet(childUrl, m3u8Headers);
+        if (m3u8Res.statusCode !== 200 || !m3u8Res.data.includes('#EXTM3U')) {
+          playurlCache.delete(canonical);
+          throw new Error('invalid upstream variant m3u8');
+        }
+        basePlayUrl = m3u8Res.finalUrl || childUrl;
+        playurlCache.set(canonical, { playurl: basePlayUrl, time: Date.now() });
+      }
+    }
+
+    const finalPlaylist = buildRollingLivePlaylist(canonical, m3u8Res.data, basePlayUrl);
+    playlistCache.set(canonical, { playlist: finalPlaylist, time: Date.now() });
+    return finalPlaylist;
+  })();
+
+  inflightLive.set(canonical, work);
+  try {
+    return await work;
+  } finally {
+    inflightLive.delete(canonical);
+  }
 }
 
 const server = http.createServer(async (req, res) => {
@@ -582,37 +733,65 @@ const server = http.createServer(async (req, res) => {
       res.end('forbidden segment url\n');
       return;
     }
-    try {
-      const resp = await httpGetBuffer(targetUrl, {
-        'User-Agent': 'Mozilla/5.0 (Macintosh; Intel Mac OS X 10_15_7) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/148.0.0.0 Safari/537.36',
-        'Referer': 'https://www.yangshipin.cn/'
-      });
-      res.writeHead(resp.statusCode || 200, {
-        'Content-Type': resp.headers['content-type'] || 'video/mp2t',
-        'Content-Length': resp.buffer.length
-      });
-      res.end(resp.buffer);
-    } catch (e) {
-      res.writeHead(502, { 'Content-Type': 'text/plain' });
-      res.end('segment error: ' + e.message + '\n');
+    const segHeaders = {
+      'User-Agent': 'Mozilla/5.0 (Macintosh; Intel Mac OS X 10_15_7) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/148.0.0.0 Safari/537.36',
+      'Referer': 'https://www.yangshipin.cn/'
+    };
+    const candUrls = buildAltSegmentUrls(targetUrl);
+    let lastResp = null;
+    let lastErr = null;
+    for (let i = 0; i < candUrls.length; i++) {
+      const cand = candUrls[i];
+      const maxAttempts = i === 0 ? 2 : 1;
+      for (let attempt = 0; attempt < maxAttempts; attempt++) {
+        try {
+          const resp = await httpGetBuffer(cand, segHeaders);
+          if (resp.statusCode >= 200 && resp.statusCode < 400) {
+            res.writeHead(resp.statusCode, {
+              'Content-Type': resp.headers['content-type'] || 'video/mp2t',
+              'Content-Length': resp.buffer.length
+            });
+            res.end(resp.buffer);
+            return;
+          }
+          lastResp = resp;
+          if (resp.statusCode >= 400 && resp.statusCode < 500) break;
+        } catch (e) {
+          lastErr = e;
+        }
+      }
     }
+    if (lastResp) {
+      res.writeHead(lastResp.statusCode || 502, {
+        'Content-Type': lastResp.headers['content-type'] || 'text/plain',
+        'Content-Length': lastResp.buffer.length
+      });
+      res.end(lastResp.buffer);
+      return;
+    }
+    res.writeHead(502, { 'Content-Type': 'text/plain' });
+    res.end('segment error: ' + (lastErr ? lastErr.message : 'unavailable') + '\n');
     return;
   }
 
   let match = pathname.match(/^\/live\/([\w-]+)\.m3u8$/);
   if (!match) match = pathname.match(/^\/([\w-]+)\.m3u8$/);
 
-  const replaySegment = pathname === '/replay-segment.ts';
+  const replaySegment = pathname === '/replay-segment.ts' || pathname.startsWith('/bk-vod/') || pathname.startsWith('/bk/');
   if (replaySegment || (match && [...parsed.searchParams.keys()].some(key => TIME_WINDOW_PARAMS.has(key.toLowerCase())))) {
     if (!Number.isInteger(GATEWAY_PORT) || GATEWAY_PORT <= 0 || GATEWAY_PORT > 65535 || GATEWAY_PORT === PORT) {
       res.writeHead(503, { 'Content-Type': 'text/plain; charset=utf-8' });
       res.end('回看需要运行 Python 网关\n');
       return;
     }
+    const fwdHeaders = {};
+    if (req.headers.host) fwdHeaders.Host = req.headers.host;
+    if (req.headers['x-forwarded-proto']) fwdHeaders['X-Forwarded-Proto'] = req.headers['x-forwarded-proto'];
+    if (replaySegment && req.headers.range) fwdHeaders.Range = req.headers.range;
     const replay = http.request({
       hostname: '127.0.0.1', port: GATEWAY_PORT, method: req.method === 'HEAD' ? 'HEAD' : 'GET',
       path: (replaySegment ? pathname : '/' + match[1] + '.m3u8') + parsed.search,
-      headers: replaySegment && req.headers.range ? { Range: req.headers.range } : {}
+      headers: fwdHeaders
     }, upstream => {
       const headers = { 'Content-Type': upstream.headers['content-type'] || 'text/plain; charset=utf-8' };
       for (const key of ['x-ysp-source', 'content-length', 'content-range', 'accept-ranges', 'retry-after']) {
@@ -638,7 +817,10 @@ const server = http.createServer(async (req, res) => {
     try {
       const pl = await resolveChannelLive(slug);
       if (pl) {
-        res.writeHead(200, { 'Content-Type': 'application/vnd.apple.mpegurl' });
+        res.writeHead(200, {
+          'Content-Type': 'application/vnd.apple.mpegurl',
+          'Cache-Control': 'no-cache, no-store, must-revalidate'
+        });
         res.end(pl);
         return;
       }

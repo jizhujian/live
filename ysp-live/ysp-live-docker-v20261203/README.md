@@ -1,4 +1,4 @@
-📺 央视频全频道直播 v20261124 旗舰版
+📺 央视频全频道直播 v20261203 旗舰版
 
 📢 **由 Gary’s Club 首发**
 
@@ -24,17 +24,17 @@ https://t.me/garysclubchannel
 
 下载桌面包
 
-https://garysclub.sharewithyou.dpdns.org/ysp-live/ysp-live-v20261124.zip
+https://garysclub.sharewithyou.dpdns.org/ysp-live/ysp-live-v20261203.zip
 
 解压后，在脚本目录打开终端，使用 Python 3.10 或更高版本启动。
 
 Windows 启动命令
 
-python ysp-live-v20261124.py
+python ysp-live-v20261203.py
 
 macOS / Linux 启动命令
 
-python3 ysp-live-v20261124.py
+python3 ysp-live-v20261203.py
 
 如需使用备用引擎，请安装 Node.js，并将 ysp-engine.js 与 Python 脚本放在同一目录。
 
@@ -42,7 +42,7 @@ python3 ysp-live-v20261124.py
 
 下载 Docker 包
 
-https://garysclub.sharewithyou.dpdns.org/ysp-live/ysp-live-docker-v20261124.zip
+https://garysclub.sharewithyou.dpdns.org/ysp-live/ysp-live-docker-v20261203.zip
 
 解压后，在 docker-compose.yml 所在目录运行
 
@@ -52,11 +52,11 @@ docker compose up -d --build
 
 APTV / mytv-android
 
-https://garysclub.sharewithyou.dpdns.org/ysp-live/ysp-live-v20261124.py
+https://garysclub.sharewithyou.dpdns.org/ysp-live/ysp-live-v20261203.py
 
 nanoTV
 
-https://garysclub.sharewithyou.dpdns.org/ysp-live/ysp-live-v20261124.js
+https://garysclub.sharewithyou.dpdns.org/ysp-live/ysp-live-v20261203.js
 
 🔗 **订阅地址**
 
