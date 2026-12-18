@@ -16,11 +16,16 @@ const KEYGEN_EXPORTS = {
     __wbindgen_add_to_stack_pointer: [['i32'], ['i32']],
 };
 const EPG_URL = 'https://api.cntv.cn/epg/getEpgInfoByChannelNew';
+const CATALOG_CACHE_MS = 300000;
+const MIN_CHANNELS = 50;
 const HLS_MIME = 'application/x-mpegURL';
 const AUTO_SOURCE_MS = 8000;
+const TV_AUTO_BOOTSTRAP_MS = 4000;
+const START_PLAYLIST_MS = 1500;
 const AUTO_CHOICE_MS = 300000;
 const PLAY_SESSION_MS = 7200000;
 const AUTO_FAILURE_MS = 30000;
+const PROBE_MS = 1800;
 const USER_AGENT = 'Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/148.0.0.0 Safari/537.36';
 const YSP_APP_ID = '519748109';
 const APP_VERSION = 'V1.0.0';
@@ -43,6 +48,15 @@ const TV_PUBLIC_KEY = "MIIBIjANBgkqhkiG9w0BAQEFAAOCAQ8AMIIBCgKCAQEAkKeLy4ywWLSnB
 const APP_LIVE_URL = "https://bkliveinfo.ysp.cctv.cn/";
 const APP_LIVE_PLATFORM = 4330403;
 const APP_LIVE_VERSION = "V8.22.1035.3031";
+// Compiled client defaults from SHA256 8c5d51e8215ef1d3085e14cab2f70f0d604d6566acc399f5dd3badfe2db4521e.
+const CDRM_MATERIAL = {
+    "guid": "c8a922f65847196e073ebca0000a7112",
+    "session_hex": "009DF0A7B3CAEF867BF84AC4FAF092CCA3D302A8467C451604C53A0691DA6CA9DFE6C44FB39195BDBC5484AB5CDA4AC0DB336340F3294F8A1FA1F1A688D99328C6D4FA7BAE387B575E76439B81B8AF364AD54F14",
+    "drm_material": "56D1C1BBAF51500D2E959BC35E8A5A8F58220FE19E0856911E03689E3D70F8A30FAF16F6B08F97C0F0A2BB34",
+    "wrapping_key": "1f51d36b8cc8dc9f0842880c7486bab5",
+    "output_mask": "842eed08f066e6ea48b4caa991ed6ff3"
+};
+const DLNA_CHANNELS = new Set(['600001806', '600001807', '600001809', '600001815', '600099502', '600001810', '600002264', '600099655', '600099658', '600099620']);
 const TV_CHANNELS = new Map(Object.entries({
     "600001859": "Live1717729995180256",
     "600001800": "Live1718261577870260",
@@ -99,6 +113,12 @@ class ProxyError extends Error {
     constructor(status, message) {
         super(message);
         this.status = status;
+    }
+}
+
+class TvRegistrationPending extends ProxyError {
+    constructor() {
+        super(502, '電視設備註冊: code=2');
     }
 }
 
@@ -228,7 +248,7 @@ function decodePage(payload) {
             channels.push(channel);
         }
     }
-    if (channels.length < 50) throw new Error('incomplete channel list');
+    if (channels.length < MIN_CHANNELS) throw new Error('incomplete channel list');
     return channels;
 }
 
@@ -469,6 +489,29 @@ async function encryptGcm(value, key) {
     return base64(concatBytes(nonce, new Uint8Array(data)));
 }
 
+function isGatewayHost(url) {
+    return ['outlivecloud-cdn.ysp.cctv.cn', 'bkoutlivecloud-cdn.ysp.cctv.cn'].includes(new URL(url).hostname);
+}
+
+function gatewaySegments(playlist, baseUrl, definition, mirrored = false) {
+    const match = /^#EXT-X-MEDIA-SEQUENCE:([0-9]+)\s*$/m.exec(playlist);
+    if (!match || /^#EXT-X-(?:BYTERANGE|KEY|MAP|DISCONTINUITY|PART|PRELOAD-HINT|SKIP|STREAM-INF|I-FRAME-STREAM-INF|MEDIA:)/m.test(playlist)) return new Map();
+    let sequence = BigInt(match[1]);
+    const segments = new Map(), urls = new Set();
+    for (const raw of playlist.split(/\r?\n/)) {
+        const line = raw.trim();
+        if (!line || line.startsWith('#')) continue;
+        const url = new URL(line, baseUrl);
+        const path = /^\/[^/]+\/([a-z0-9_.-]+\.ts)$/i.exec(url.pathname);
+        if (!path || url.search || url.hash || urls.has(url.href) || !isPlaybackUrl(url.href) || !isGatewayHost(url.href)) return new Map();
+        urls.add(url.href);
+        const origin = mirrored ? url.origin.replace('://bk', '://') : url.origin;
+        const identity = md5X([String(sequence++), definition, origin, path[1]].join('\n'));
+        segments.set(identity, url.href);
+    }
+    return segments;
+}
+
 function isPlaybackUrl(value) {
     if (typeof value !== 'string' || /[\s\u0000-\u001f\u007f\\]/.test(value)) return false;
     const authority = /^https?:\/\/([^/?#]+)/i.exec(value)?.[1];
@@ -521,8 +564,8 @@ class AppPlayerApi {
         return output;
     }
 
-    static ckey(cnlid) {
-        const timestamp = Math.floor(Date.now() / 1000), guid = hex(randomBytes(16));
+    static ckey(cnlid, guid) {
+        const timestamp = Math.floor(Date.now() / 1000);
         let guard = pack(concatBytes(be32(timestamp), pack(guid.slice(-5)), pack(''), pack(''), pack('-1')));
         let encrypted = concatBytes(this.teaPacket(guard, unhex('110dbec10c23e7d2e56a1cad6914ef1b')), be32(this.checksum(guard)));
         let mask = unhex('b3c953a06913ad4d');
@@ -540,18 +583,35 @@ class AppPlayerApi {
         return {cKey: '--01' + ckey, guid, fntick: String(timestamp), flowid: crypto.randomUUID().replace(/-/g, '').toUpperCase() + '_' + APP_LIVE_PLATFORM};
     }
 
-    async resolve(pid, cnlid, definition, deadline) {
-        this.owner.assertActive();
-        const params = {
+    static parameters(pid, cnlid, definition, guid = hex(randomBytes(16))) {
+        return {
             atime: '120', livepid: pid, cnlid, appVer: APP_LIVE_VERSION, app_version: '300090', caplv: '1', cmd: '2', defn: definition,
             device: 'iPhone', encryptVer: '4.2', getpreviewinfo: '0', hevclv: '0', lang: 'zh-Hans_CN', livequeue: '0', logintype: '1',
             nettype: '1', newnettype: '1', newplatform: String(APP_LIVE_PLATFORM), platform: String(APP_LIVE_PLATFORM), sdtfrom: 'v3021',
             spacode: '23', spaudio: '1', spdemuxer: '6', spdrm: '2', spdynamicrange: '1', spflv: '1', spflvaudio: '1', sphdrfps: '60',
             sphttps: '1', spvcode: base64(new TextEncoder().encode('H(30:1080,60:1080|30:1080,60:1080)')), spvideo: '4', stream: '1',
-            system: '1', sysver: 'ios18.2.1', uhd_flag: '0', playbacktime: '0', ...AppPlayerApi.ckey(cnlid),
+            system: '1', sysver: 'ios18.2.1', uhd_flag: '0', playbacktime: '0', ...AppPlayerApi.ckey(cnlid, guid),
         };
+    }
+
+    async resolve(pid, cnlid, definition, deadline, quality = 'auto') {
+        return this.resolveQuality(APP_LIVE_URL, AppPlayerApi.parameters(pid, cnlid, definition, this.owner.appGuid), deadline, quality);
+    }
+
+    async resolveQuality(endpoint, params, deadline, quality) {
+        let entry = await this.request(endpoint, params, deadline);
+        if (quality !== 'high') return entry;
+        const selected = selectAppFormat(entry.formats, entry.actualDefinition);
+        if (!selected || selected.fn === entry.actualDefinition) return entry;
+        entry = await this.request(endpoint, {...params, defn: selected.fn}, deadline);
+        if (entry.actualDefinition !== selected.fn) throw new ProxyError(502, 'App 畫質不符: 未取得所選檔位');
+        return entry;
+    }
+
+    async request(endpoint, params, deadline) {
+        this.owner.assertActive();
         const timeout = remaining(deadline, 'App 直播取址');
-        const reply = await this.owner.net.req(APP_LIVE_URL, {params, headers: {'User-Agent': 'qqlive', Accept: 'application/json'}, timeout, callTimeout: timeout});
+        const reply = await this.owner.net.req(endpoint, {params, headers: {'User-Agent': 'qqlive', Accept: 'application/json'}, timeout, callTimeout: timeout});
         this.owner.checkResponse(reply, 'App 直播取址');
         remaining(deadline, 'App 直播取址');
         const value = jsonObject(reply.content, 'App 直播取址');
@@ -559,16 +619,169 @@ class AppPlayerApi {
             const code = /^-?\d+$/.test(String(value.iretcode)) ? String(value.iretcode) : 'invalid';
             throw new ProxyError(502, 'App 直播取址: iretcode=' + code);
         }
+        if (params.defn === 'sfhd' && !String(value.defn || '').toLowerCase().includes('sfhd')) throw new ProxyError(502, 'App 畫質不符: 要求 SFHD');
         const candidates = [value.playurl], backup = value.backurl_list || value.backurlList || value.backurl;
         if (Array.isArray(backup)) {
             for (const item of backup) candidates.push(item && typeof item === 'object' ? item.url || item.playurl : item);
         } else if (typeof backup === 'string') candidates.push(...backup.split(/[;,]\s*(?=https?:\/\/)/));
-        const url = candidates.find(isPlaybackUrl);
+        const [url, ...backups] = [...new Set(candidates.filter(isPlaybackUrl))];
         if (!url) throw new ProxyError(502, 'App 直播取址: no usable HLS URL');
         const headers = value.http_header === undefined ? {} : value.http_header;
-        if (!headers || typeof headers !== 'object' || Array.isArray(headers) || Object.entries(headers).some(([key, value]) => typeof value !== 'string')) throw new ProxyError(502, 'App 直播取址: invalid playback headers');
-        return {url: mediaUrl(url, value), headers: {'User-Agent': 'qqlive', Referer: 'https://live.cctv.cn/', ...headers}};
+        if (!headers || typeof headers !== 'object' || Array.isArray(headers) || Object.entries(headers).some(([key, value]) => !/^[!#$%&'*+.^_`|~0-9A-Za-z-]+$/.test(key) || typeof value !== 'string' || /[\r\n\0]/.test(value))) throw new ProxyError(502, 'App 直播取址: invalid playback headers');
+        const formats = Array.isArray(value.formats) ? value.formats.filter(item => item && typeof item === 'object' && !Array.isArray(item)) : [];
+        const actualDefinition = typeof value.defn === 'string' ? value.defn : '';
+        const mirrors = endpoint === APP_LIVE_URL && actualDefinition && isGatewayHost(url)
+            ? backups.filter(item => isGatewayHost(item) && new URL(item).hostname !== new URL(url).hostname).map(item => mediaUrl(item, value)) : [];
+        return {url: mediaUrl(url, value), mirrors, headers: {'User-Agent': 'qqlive', Referer: 'https://live.cctv.cn/', ...headers},
+            formats, actualDefinition};
     }
+}
+
+// BA48 is a client session format, separate from the dcgh/iPhone cKey above.
+class CdrmPlayerApi extends AppPlayerApi {
+    static teaDecrypt(block, key) {
+        const view = new DataView(block.buffer, block.byteOffset, block.byteLength);
+        const keys = new DataView(key.buffer, key.byteOffset, key.byteLength);
+        let left = view.getUint32(0), right = view.getUint32(4), sum = Math.imul(0x9e3779b9, 16) >>> 0;
+        for (let round = 0; round < 16; round++) {
+            right = (right - (((left << 4) + keys.getUint32(8)) ^ (left + sum) ^ ((left >>> 5) + keys.getUint32(12)))) >>> 0;
+            left = (left - (((right << 4) + keys.getUint32(0)) ^ (right + sum) ^ ((right >>> 5) + keys.getUint32(4)))) >>> 0;
+            sum = (sum - 0x9e3779b9) >>> 0;
+        }
+        return concatBytes(be32(left), be32(right));
+    }
+
+    static material(value) {
+        if (!/^[0-9a-f]{168}$/i.test(value.session_hex) || !/^[0-9a-f]{32}$/i.test(value.wrapping_key)
+            || !/^[0-9a-f]{32}$/i.test(value.output_mask) || !/^[0-9a-f]{32}$/i.test(value.guid)
+            || decodeBase64(value.drm_material).length !== 66) throw new ProxyError(502, 'BA48: invalid client material');
+        const encoded = unhex(value.session_hex), cipher = encoded.slice(0, -4), wrapping = unhex(value.wrapping_key);
+        if (cipher.length % 8) throw new ProxyError(502, 'BA48: invalid packet length');
+        const plain = new Uint8Array(cipher.length);
+        let previousPlain = new Uint8Array(8), previousCipher = new Uint8Array(8);
+        for (let offset = 0; offset < cipher.length; offset += 8) {
+            const block = cipher.slice(offset, offset + 8);
+            const mixed = this.teaDecrypt(xorBytes(block, previousPlain), wrapping);
+            plain.set(xorBytes(mixed, previousCipher), offset);
+            previousPlain = mixed;
+            previousCipher = block;
+        }
+        const start = (plain[0] & 7) + 3, body = plain.slice(start, -7);
+        const checksum = new DataView(encoded.buffer, encoded.byteOffset + encoded.length - 4, 4);
+        if (plain.slice(-7).some(byte => byte !== 0) || ![checksum.getUint32(0), checksum.getUint32(0, true)].includes(this.checksum(body))) throw new ProxyError(502, 'BA48: checksum or padding mismatch');
+        let position = 2;
+        const fields = [];
+        for (let index = 0; index < 3; index++) {
+            if (position + 2 > body.length) throw new ProxyError(502, 'BA48: truncated field');
+            const length = (body[position] << 8) | body[position + 1];
+            position += 2;
+            if (position + length > body.length) throw new ProxyError(502, 'BA48: truncated field');
+            fields.push(body.slice(position, position + length));
+            position += length;
+        }
+        if (fields[2].length < 16) throw new ProxyError(502, 'BA48: missing session key');
+        return {platform: fields[0], package: fields[1], key: fields[2].slice(0, 16)};
+    }
+
+    static ckey(cnlid, value = CDRM_MATERIAL, dlna = false) {
+        const material = this.material(value), timestamp = Math.floor(Date.now() / 1000);
+        const platform = dlna ? APP_LIVE_PLATFORM : 4330303, version = dlna ? APP_LIVE_VERSION : 'V8.25.1034.0169';
+        let body = concatBytes(be32(0x42), be32(3), new TextEncoder().encode('ming'), be32(platform),
+            be32(this.checksum(new TextEncoder().encode(value.session_hex))), be32(timestamp));
+        for (const field of [dlna ? 'v3021' : 'fcgo', '', version, cnlid, value.guid]) body = concatBytes(body, pack(field));
+        body = concatBytes(body, be32(7), be32(0), be32(0), be32(0));
+        const packageName = 'com.cctv.yangshipin.app.androidp';
+        for (const field of [packageName, packageName, 'C0764B5A', '', 'C0764B5A', '', '', packageName,
+            '', '01', value.session_hex.slice(0, 8), 'ckey.4.2.2.5', material.package, material.platform, '', value.drm_material]) body = concatBytes(body, pack(field));
+        const packet = pack(body), mask = unhex(value.output_mask);
+        const encrypted = concatBytes(this.teaPacket(packet, material.key), be32(this.checksum(packet)));
+        return {cKey: '--01' + base64(encrypted.map((byte, index) => byte ^ mask[index % mask.length])).replace(/\+/g, '_').replace(/\//g, '-').replace(/=+$/, ''),
+            guid: value.guid, fntick: String(timestamp)};
+    }
+
+    static parameters(pid, cnlid, definition, dlna = false) {
+        if (dlna) return {
+            cmd: '2', cnlid, livepid: pid, stream: '1', appVer: APP_LIVE_VERSION, encryptVer: '4.2', defn: definition,
+            platform: String(APP_LIVE_PLATFORM), newplatform: String(APP_LIVE_PLATFORM), sdtfrom: 'v3021',
+            ...this.ckey(cnlid, CDRM_MATERIAL, true), app_version: '300090', hevclv: '0', uhd_flag: '0', sphttps: '1',
+            spdrm: '2', spdynamicrange: '1', spvcode: 'SygzMDoxMDgwLDYwOjEwODB8MzA6MTA4MCw2MDoxMDgwKQ==',
+            spdemuxer: '6', spvideo: '4', caplv: '1', spflv: '1', spflvaudio: '1', sphdrfps: '60', newnettype: '1',
+            device: 'iPhone', sysver: 'ios18.2.1', logintype: '1', nettype: '1', lang: 'zh-Hans_CN',
+            livequeue: '0', atime: '120', spacode: '23', spaudio: '1',
+        };
+        const params = {
+            cmd: '2', cnlid, livepid: pid, stream: '3', appVer: 'V8.25.1034.0169', encryptVer: '4.2', defn: definition,
+            platform: '4330303', sdtfrom: 'v5028', ...this.ckey(cnlid), spwm: '2', spacode: '23', app_version: '305000',
+            hevclv: '26', uhd_flag: '4', sphttps: '0', spdrm: '2', spdynamicrange: '1',
+            spvcode: 'MSgzMDoyMTYwLDYwOjIxNjAsOTA6MTQ0MCwxMjA6MTQ0MHwzMDoyMTYwLDYwOjIxNjAsOTA6MTQ0\nMCwxMjA6MTQ0MCk7MigzMDoyMTYwLDYwOjIxNjAsOTA6MTQ0MCwxMjA6MTQ0MHwzMDoxMDgwLDYw\nOjEwODAsOTA6MTA4MCk=\n',
+            spdemuxer: '14', otype: 'json', defnsrc: '3', caplv: '1', vip_status: '0', adjust: '1', spflv: '1', spflvaudio: '1',
+            sphdrfps: '60', newnettype: '1', pageId: 'page_tv_500102', refer_pageId: 'none', randnum: String(Math.random()),
+        };
+        if (definition === 'sfhd') params.spaudio = '1';
+        return params;
+    }
+
+    async resolve(pid, cnlid, definition, deadline, quality = 'auto') {
+        if (definition === 'sfhd' && DLNA_CHANNELS.has(pid)) {
+            try {
+                const entry = await this.resolveQuality('https://liveinfo.ysp.cctv.cn/', CdrmPlayerApi.parameters(pid, cnlid, definition, true), deadline, quality);
+                const playlist = await this.owner.fetchPlaylist(entry.url, entry.headers, deadline);
+                if (/#EXT-X-KEY\s*:|METHOD=SM4|enschema/i.test(playlist.text)) throw new ProxyError(502, 'DLNA 回傳加密清單，需 CDRM 授權');
+                return {...entry, frontend: 'dlna'};
+            } catch (error) {
+                this.owner.assertActive();
+                if (isCancellation(error)) throw error;
+                remaining(deadline, 'CDRM 直播取址');
+                console.warn('央視頻 DLNA: ' + String(error.message).replace(/https?:\/\/[^\s]+/g, '[網址]').slice(0, 160));
+            }
+        }
+        return {...await this.resolveQuality('https://liveinfo.ysp.cctv.cn/', CdrmPlayerApi.parameters(pid, cnlid, definition), deadline, quality), frontend: 'cdrm'};
+    }
+}
+
+function formatHeight(item) {
+    const label = String(item.defnrate || '').trim().toUpperCase();
+    return Number(/\b(\d{3,4})P\b/.exec(label)?.[1] || 0) || (label === '4K' ? 2160 : label === '8K' ? 4320 : 0);
+}
+
+function selectAppFormat(formats, current) {
+    const candidates = formats.filter(item => typeof item.fn === 'string' && /^[a-z0-9_]{1,24}$/.test(item.fn)
+        && item.fn !== 'audio' && (![1, '1', true].includes(item.vip) || item.fn === current));
+    if (!candidates.length) return;
+    const selected = candidates.reduce((best, item) => formatHeight(item) > formatHeight(best)
+        || formatHeight(item) === formatHeight(best) && item.fn === current ? item : best);
+    return formatHeight(selected) ? selected : undefined;
+}
+
+function selectTvVideo(candidates, rate = 'high', cdn = 'auto') {
+    let usable = candidates.filter(item => isPlaybackUrl(item.url));
+    if (!usable.length) throw new ProxyError(502, '電視端畫質列表: no usable URL');
+    if (rate !== 'auto') {
+        const values = usable.map(item => item.rateValue).filter(value => typeof value === 'number' && Number.isFinite(value) && value >= 0);
+        if (values.length) {
+            const selected = rate === 'low' ? Math.min(...values) : Math.max(...values);
+            usable = usable.filter(item => item.rateValue === selected);
+        }
+    }
+    const defaults = usable.filter(item => item.isDefault === true || item.isDefault === 'true');
+    if (defaults.length) usable = defaults;
+    const markers = ['liveali', 'tp4k', 'aliyun', 'alicdn', 'live-tpg', 'cctv.cn/live'];
+    const preferred = url => cdn === 'auto' ? markers.some(marker => url.toLowerCase().includes(marker)) : new URL(url).hostname === cdn.toLowerCase();
+    return usable.find(item => preferred(item.url)) || usable[0];
+}
+
+function selectionRate(params) {
+    return params.rate ?? (params.quality === 'high' ? 'high' : 'auto');
+}
+
+function isCancellation(error) {
+    return error?.name === 'AbortError' || /AbortError|CancellationException|InterruptedException|Network owner closed/.test(String(error));
+}
+
+function checkSelection(params) {
+    if (!['auto', 'high'].includes(params.quality ?? 'auto')) throw new ProxyError(400, 'invalid playback quality');
+    if (!['auto', 'high', 'low'].includes(selectionRate(params))) throw new ProxyError(400, 'invalid TV rate');
+    if (params.cdn && params.cdn !== 'auto' && (!/^[a-z0-9.-]+$/i.test(params.cdn) || !isPlaybackUrl('https://' + params.cdn + '/'))) throw new ProxyError(400, 'invalid TV CDN');
 }
 
 class TvPlayerApi {
@@ -669,16 +882,32 @@ class TvPlayerApi {
         const data = this.data(start, '電視端初始化');
         this.sessionKey = await decryptGcm(typeof data === 'string' ? data : data?.key, this.fingerprint.slice(0, 32));
         const body = {device_name: '央视频电视投屏助手', device_id: await rsaDeviceId(this.uid)};
+        this.guid = await this.register(body, deadline);
+        this.createdAt = Date.now();
+        this.lastHeartbeat = 0;
+    }
+
+    async register(body, deadline) {
         let cloud = await this.request(TV_CLOUD + 'get', body, deadline, '電視設備查詢');
         if (['601', '2'].includes(String(cloud.result ?? cloud.code))) {
             cloud = await this.request(TV_CLOUD + 'register', body, deadline, '電視設備註冊');
             if (['0', '694', '2'].includes(String(cloud.result ?? cloud.code)) && !cloud.data?.guid) cloud = await this.request(TV_CLOUD + 'get', body, deadline, '電視設備查詢');
         }
+        if (String(cloud.result ?? cloud.code) === '2') {
+            this.owner.net.clearCache('tv-registration:' + this.profile.android_id);
+            await this.registrationPending(() => true);
+            console.warn('央視頻 tv: 電視設備註冊: code=2');
+            throw new TvRegistrationPending();
+        }
         const registered = this.data(cloud, '電視設備註冊');
-        this.guid = registered?.guid;
-        if (!isToken(this.guid)) throw new ProxyError(502, '電視設備註冊: missing guid');
-        this.createdAt = Date.now();
-        this.lastHeartbeat = 0;
+        const guid = registered?.guid;
+        if (!isToken(guid)) throw new ProxyError(502, '電視設備註冊: missing guid');
+        return guid;
+    }
+
+    registrationPending(load) {
+        const key = 'tv-registration:' + this.profile.android_id;
+        return this.owner.net.cached(key, {ttl: AUTO_FAILURE_MS, stale: false}, load);
     }
 
     async heartbeat(deadline) {
@@ -693,10 +922,16 @@ class TvPlayerApi {
         this.lastHeartbeat = Date.now();
     }
 
-    async resolve(liveId, deadline) {
+    async resolve(liveId, deadline, rate = 'high', cdn = 'auto') {
+        let ready = false;
         try {
-            if (!this.sessionKey || Date.now() - this.createdAt >= PLAY_SESSION_MS) await this.bootstrap(deadline);
+            if (!this.sessionKey || Date.now() - this.createdAt >= PLAY_SESSION_MS) {
+                if (await this.registrationPending(() => false)) throw new TvRegistrationPending();
+                const bootstrapDeadline = rate === 'auto' ? Math.min(deadline, Date.now() + TV_AUTO_BOOTSTRAP_MS) : deadline;
+                await this.bootstrap(bootstrapDeadline);
+            }
             await this.heartbeat(deadline);
+            ready = true;
             const body = {screenParam: '7680-4320-280', rate: '', systemType: 'ios', model: 'XR-85Z9K', id: liveId,
                 userId: 'BAEBFF2B-C516-4F34-ABC0-A824A6461CBD', clientSign: 'cctvVideo', deviceId: {serial: '', imei: '', android_id: ''}};
             const one = this.data(await this.request(TV_BASE + 'api/live/v1/01', body, deadline, '電視端畫質列表'), '電視端畫質列表');
@@ -704,8 +939,9 @@ class TvPlayerApi {
             if (!Array.isArray(videos)) throw new ProxyError(502, '電視端畫質列表: missing videos');
             const candidates = videos.filter(item => item && typeof item.url === 'string' && item.url);
             if (!candidates.length) throw new ProxyError(502, '電視端畫質列表: no usable URL');
-            const video = candidates.find(item => item.rate === '36p') || candidates[0];
-            const rawUrl = /^https?:\/\//.test(video.url) ? video.url : await decryptGcm(video.url, this.sessionKey);
+            const decoded = [];
+            for (const item of candidates) decoded.push({...item, url: /^https?:\/\//.test(item.url) ? item.url : await decryptGcm(item.url, this.sessionKey)});
+            const video = selectTvVideo(decoded, rate, cdn), rawUrl = video.url;
             const two = this.data(await this.request(TV_BASE + 'api/live/v1/02', {guid: await encryptGcm('', this.sessionKey)}, deadline, '電視端播放授權'), '電視端播放授權');
             const secret = await decryptGcm(typeof two === 'string' ? two : two?.appSecret ?? two?.app_secret, this.sessionKey);
             const random = hex(randomBytes(4)) + '-0000-' + hex(randomBytes(2)) + '-0000-00000000' + hex(randomBytes(2));
@@ -714,9 +950,10 @@ class TvPlayerApi {
             const result = await this.request(TV_VDN, {appcommon, url: rawUrl}, deadline, '電視端播放地址', headers, true);
             if (String(result.succeed) !== '1' || !isPlaybackUrl(result.url)) throw new ProxyError(502, '電視端播放地址: no usable HLS URL');
             this.owner.assertActive();
-            return {url: result.url, headers: {...headers, UID: this.profile.android_id, Referer: 'api.cctv.cn', 'User-Agent': 'cctv_app_tv'}, rate: video.rate || ''};
+            return {url: result.url, headers: {...headers, UID: this.profile.android_id, Referer: 'api.cctv.cn', 'User-Agent': 'cctv_app_tv'}};
         } catch (error) {
-            this.sessionKey = '';
+            // A channel request timeout does not invalidate a registered TV session.
+            if (!ready || !(error instanceof ProxyError) || error.status !== 504) this.sessionKey = '';
             throw error;
         }
     }
@@ -726,8 +963,12 @@ class TvPlayerApi {
 export default class Yangshipin extends Spider {
     init(extend = '') {
         this.snapshotUrl = extend;
+        this.appGuid = hex(randomBytes(16));
         this.destroyed = false;
         this.tvQueue = Promise.resolve();
+        this.webPrefetch = null;
+        this.gatewaySegments = new Map();
+        this.startPlaylists = new Map();
         this.invalidateTvSession();
     }
 
@@ -746,13 +987,22 @@ export default class Yangshipin extends Spider {
     }
 
     async loadChannels(url) {
+        const navigationUrl = url || NAVIGATION_URL;
+        const key = 'catalog:v1:' + md5X(navigationUrl);
+        const saved = this.local?.get(key);
+        const age = Date.now() - saved?.time;
+        if (Number.isFinite(saved?.time) && age >= 0 && age < CATALOG_CACHE_MS &&
+            Array.isArray(saved.channels) && saved.channels.length >= MIN_CHANNELS) return saved.channels;
+        let channels;
         try {
-            return await this.fetchChannels(url);
+            channels = await this.fetchChannels(navigationUrl);
         } catch (error) {
             if (!this.snapshotUrl || this.destroyed) throw error;
             console.warn('央視頻 catalog fallback: ' + error.message);
             return this.loadSnapshot();
         }
+        this.local?.set(key, {time: Date.now(), channels});
+        return channels;
     }
 
     async fetchChannels(url) {
@@ -775,6 +1025,10 @@ export default class Yangshipin extends Spider {
         return channels;
     }
 
+    playbackProxyUrl(params) {
+        return 'proxy://' + new URL(this.proxyUrl(params)).search.slice(1);
+    }
+
     channelItem(channel, number) {
         const name = channel.name, id = epgId(name);
         const logo = LOGO_NAMES.get(name) || name.replace(/频道$/, '');
@@ -782,7 +1036,8 @@ export default class Yangshipin extends Spider {
             name, tvgName: XMLTV_NAMES.get(name) || name, tvgId: channel.pid, number: String(number).padStart(2, '0'),
             logo: logo ? 'https://epg.112114.xyz/logo/' + encodeURIComponent(logo) + '.png' : channel.logo,
             format: HLS_MIME, ua: USER_AGENT, referer: HOST + '/',
-            urls: [this.proxyUrl({type: 'auto', pid: channel.pid, cnlid: channel.cnlid, defn: channel.vip ? 'shd' : 'fhd', cmg: '1'})],
+            urls: [this.playbackProxyUrl({type: 'auto', pid: channel.pid, cnlid: channel.cnlid, defn: channel.vip ? 'shd' : 'fhd', cmg: '1'}) + '$自動',
+                this.playbackProxyUrl({type: 'auto', pid: channel.pid, cnlid: channel.cnlid, defn: channel.vip ? 'shd' : 'fhd', quality: 'high', cmg: '1'}) + '$畫質優先'],
         };
         if (id) item.epg = this.proxyUrl({type: 'epg', id}) + '&date={date}';
         return item;
@@ -797,7 +1052,7 @@ export default class Yangshipin extends Spider {
                 return [200, 'application/json', content];
             }
             if (params.type === 'auto') return await this.proxyAuto(params);
-            if (['app', 'tv', 'web'].includes(params.type)) return await this.proxyLive(params);
+            if (['app', 'cdrm', 'tv', 'web'].includes(params.type)) return await this.proxyLive(params);
             const refresh = String(params['cache-control'] || '').toLowerCase().replace(/ /g, '').split(',').includes('no-cache');
             const location = await this.resolve(params.pid, params.cnlid, refresh);
             this.assertActive();
@@ -837,17 +1092,17 @@ export default class Yangshipin extends Spider {
         }
     }
 
-    async tvEntry(pid, cnlid, deadline, refresh) {
+    async tvEntry(pid, cnlid, deadline, refresh, rate = 'high', cdn = 'auto') {
         if (!TV_CHANNELS.has(pid) || !isChannelId(cnlid)) throw new ProxyError(400, 'invalid TV channel id');
         this.assertActive();
-        const key = this.tvCachePrefix + pid;
+        const key = this.tvCachePrefix + pid + ':' + rate + ':' + cdn;
         if (refresh) this.net.clearCache(key);
         const entry = await this.net.cached(key, {ttl: 60000, stale: false}, () => this.withTvSession(deadline, async () => {
             try {
                 this.tvPlayer ??= new TvPlayerApi(this);
-                return await this.tvPlayer.resolve(TV_CHANNELS.get(pid), deadline);
+                return await this.tvPlayer.resolve(TV_CHANNELS.get(pid), deadline, rate, cdn);
             } catch (error) {
-                this.invalidateTvSession();
+                if (!this.tvPlayer?.sessionKey) this.invalidateTvSession();
                 throw error;
             }
         }));
@@ -855,12 +1110,13 @@ export default class Yangshipin extends Spider {
         return {...entry, cacheKey: key};
     }
 
-    async appEntry(pid, cnlid, definition, deadline, refresh) {
-        if (!isChannelId(pid) || !isChannelId(cnlid) || !['fhd', 'shd'].includes(definition)) throw new ProxyError(400, 'invalid App channel id');
+    async appEntry(pid, cnlid, definition, deadline, refresh, source = 'app', quality = 'auto') {
+        if (!isChannelId(pid) || !isChannelId(cnlid) || !['fhd', 'shd', 'sfhd'].includes(definition)) throw new ProxyError(400, 'invalid App channel id');
         this.assertActive();
-        const key = 'appplay:' + pid + ':' + cnlid + ':' + definition;
-        if (refresh) this.net.clearCache(key);
-        const entry = await this.net.cached(key, {ttl: 60000, stale: false}, () => new AppPlayerApi(this).resolve(pid, cnlid, definition, deadline));
+        const key = source + 'play:' + pid + ':' + cnlid + ':' + definition + ':' + quality;
+        if (refresh && source !== 'app') this.net.clearCache(key);
+        const resolve = () => (source === 'cdrm' ? new CdrmPlayerApi(this) : new AppPlayerApi(this)).resolve(pid, cnlid, definition, deadline, quality);
+        const entry = source === 'app' ? await resolve() : await this.net.cached(key, {ttl: 60000, stale: false}, resolve);
         this.assertActive();
         return {...entry, cacheKey: key};
     }
@@ -868,19 +1124,24 @@ export default class Yangshipin extends Spider {
     async liveEntry(source, params, deadline, refresh = false) {
         const {pid, cnlid} = params, definition = params.defn ?? 'fhd';
         let entry;
-        if (source === 'tv') entry = await this.tvEntry(pid, cnlid, deadline, refresh);
-        else if (source === 'app') entry = await this.appEntry(pid, cnlid, definition, deadline, refresh);
+        if (source === 'tv') entry = await this.tvEntry(pid, cnlid, deadline, refresh, selectionRate(params), params.cdn ?? 'auto');
+        else if (source === 'app' || source === 'cdrm') entry = await this.appEntry(pid, cnlid, definition, deadline, refresh, source, params.quality ?? 'auto');
         else entry = {url: await this.resolve(pid, cnlid, refresh, deadline), headers: this.playerHeaders(), cacheKey: 'play:' + pid + ':' + cnlid};
         const generation = md5X(entry.url + '\n' + canonicalQuery(entry.headers));
-        return {...entry, source, pid, cnlid, defn: definition, generation};
+        return {...entry, source, pid, cnlid, defn: definition, rate: selectionRate(params), quality: params.quality ?? 'auto', cdn: params.cdn ?? 'auto', generation};
     }
 
     autoKey(params) {
-        return 'auto:' + params.pid + ':' + params.cnlid + ':' + (params.defn ?? 'fhd');
+        return ['auto:v3', params.pid, params.cnlid, params.defn ?? 'fhd', selectionRate(params), params.cdn ?? 'auto', params.quality ?? 'auto'].join(':');
     }
 
-    sourceFailure(params, source) {
-        return this.net.cached(this.autoKey(params) + ':' + source, {ttl: AUTO_FAILURE_MS, stale: false}, () => '');
+    async sourceFailure(params, source) {
+        return (await this.sourceFailureRecord(params, source)).message ?? '';
+    }
+
+    async sourceFailureRecord(params, source) {
+        const value = await this.net.cached(this.autoKey(params) + ':' + source, {ttl: AUTO_FAILURE_MS, stale: false}, () => ({}));
+        return value && typeof value === 'object' ? value : {message: value};
     }
 
     entryKey(params) {
@@ -897,33 +1158,39 @@ export default class Yangshipin extends Spider {
 
     async failSource(params, source, error, entry) {
         this.assertActive();
-        if (error?.name === 'AbortError' || /CancellationException|InterruptedException/.test(String(error))) throw error;
-        if (entry) {
-            if (params.generation) {
-                const choice = await this.net.cached(this.autoKey(params), {ttl: AUTO_CHOICE_MS, stale: false}, () => ({source, generation: entry.generation}));
-                if (choice.source !== source || choice.generation !== params.generation) return;
-            }
-            this.net.clearCache(entry.cacheKey);
+        if (isCancellation(error)) throw error;
+        const key = this.autoKey(params);
+        const owner = params.generation ? params.owner || params.generation : '';
+        if (owner) {
+            const choice = await this.net.cached(key, {ttl: AUTO_CHOICE_MS, stale: false}, () => ({source, generation: owner}));
+            if (choice.source !== source || choice.generation !== owner) return;
         }
+        if (entry) this.net.clearCache(entry.cacheKey);
         const message = String(error.message || error).split('\n', 1)[0].replace(/https?:\/\/[^\s]+/g, '[網址]').slice(0, 160);
-        const key = this.autoKey(params) + ':' + source;
-        this.net.clearCache(key);
-        await this.net.cached(key, {ttl: AUTO_FAILURE_MS, stale: false}, () => message);
+        const failure = {message, status: error instanceof ProxyError ? error.status : 0, owner};
+        const failureKey = key + ':' + source;
+        this.net.clearCache(failureKey);
+        await this.net.cached(failureKey, {ttl: AUTO_FAILURE_MS, stale: false}, () => failure);
         console.warn('央視頻 ' + source + ': ' + message);
+        return message;
     }
 
     async proxyAuto(params) {
         this.assertActive();
-        if (!isChannelId(params.pid) || !isChannelId(params.cnlid) || !['fhd', 'shd'].includes(params.defn ?? 'fhd') || params.url || (params.kind ?? 'playlist') !== 'playlist' || params.generation) throw new ProxyError(400, 'invalid automatic playback request');
+        checkSelection(params);
+        if (!isChannelId(params.pid) || !isChannelId(params.cnlid) || !['fhd', 'shd', 'sfhd'].includes(params.defn ?? 'fhd') || params.url || (params.kind ?? 'playlist') !== 'playlist' || params.generation) throw new ProxyError(400, 'invalid automatic playback request');
         const deadline = Date.now() + 25000;
-        const sources = [...(TV_CHANNELS.has(params.pid) ? ['tv'] : []), 'web', 'app'];
+        const tvSources = TV_CHANNELS.has(params.pid) ? ['tv'] : [];
+        const sources = params.defn === 'sfhd' ? ['cdrm', 'app'] : params.quality === 'high'
+            ? [...tvSources, 'cdrm', 'app', 'web'] : ['app', ...tvSources, 'web', 'cdrm'];
         const key = this.autoKey(params);
         const choice = await this.net.cached(key, {ttl: AUTO_CHOICE_MS, stale: false}, () => ({source: sources[0], generation: ''}));
         const index = sources.indexOf(choice.source);
         if (index >= 0) sources.unshift(...sources.splice(index, 1));
         const refresh = String(params['cache-control'] || '').toLowerCase().replace(/ /g, '').split(',').includes('no-cache');
         const errors = [];
-        for (const source of sources) {
+        let web;
+        for (const [index, source] of sources.entries()) {
             this.assertActive();
             const failure = await this.sourceFailure(params, source);
             if (failure) {
@@ -932,59 +1199,108 @@ export default class Yangshipin extends Spider {
             }
             remaining(deadline, '自動播放取址');
             const attemptDeadline = Math.min(deadline, Date.now() + AUTO_SOURCE_MS);
-            let entry;
-            try {
-                entry = await this.liveEntry(source, params, attemptDeadline, refresh);
-                await this.proxyEntry(entry, params, attemptDeadline, true);
-                this.assertActive();
-                const selected = {source, generation: entry.generation};
-                if (selected.source !== choice.source || selected.generation !== choice.generation) {
-                    this.net.clearCache(key);
-                    await this.net.cached(key, {ttl: AUTO_CHOICE_MS, stale: false}, () => selected);
-                }
-                const target = {type: source, pid: entry.pid, cnlid: entry.cnlid, defn: entry.defn, generation: entry.generation};
-                return [302, 'text/plain', '', {Location: this.proxyUrl(target), 'Cache-Control': 'no-store'}];
-            } catch (error) {
-                await this.failSource(params, source, error, entry);
-                errors.push(source + ': ' + await this.sourceFailure(params, source));
+            if (source === 'tv' && sources[index + 1] === 'web' && sources.slice(0, index).includes('app') &&
+                !refresh && selectionRate(params) === 'auto' && !this.tvPlayer && !await this.sourceFailure(params, 'web')) {
+                web = this.prepareWeb(params, attemptDeadline);
             }
+            let entry, playlist;
+            try {
+                if (source === 'web' && web) {
+                    const result = await web;
+                    if (!result.entry) throw result.error;
+                    entry = result.entry;
+                } else {
+                    entry = await this.liveEntry(source, params, attemptDeadline, refresh);
+                }
+                playlist = await this.entryPlaylist(entry, entry.headers, attemptDeadline, true);
+                this.assertActive();
+            } catch (error) {
+                const message = error instanceof TvRegistrationPending ? error.message : await this.failSource(params, source, error, entry);
+                errors.push(source + ': ' + message);
+                continue;
+            }
+            const selected = {source: entry.source, generation: entry.generation};
+            if (choice.source !== selected.source || choice.generation !== selected.generation) {
+                this.net.clearCache(key);
+                await this.net.cached(key, {ttl: AUTO_CHOICE_MS, stale: false}, () => selected);
+            }
+            const target = this.entryTarget(entry);
+            await this.net.cached(this.entryKey(target), {ttl: PLAY_SESSION_MS, stale: false}, () => entry);
+            this.stagePlaylist(target, entry, playlist, playlist.loadedAt);
+            return [302, 'text/plain', '', {Location: this.proxyUrl(target), 'Cache-Control': 'no-store'}];
         }
         throw new ProxyError(502, '所有播放來源均失敗（' + errors.join('；') + '）');
     }
 
+    prepareWeb(params, deadline) {
+        if (this.webPrefetch && Date.now() < this.webPrefetch.deadline) return null;
+        const prefetch = {deadline};
+        this.webPrefetch = prefetch;
+        return this.liveEntry('web', params, deadline).then(entry => ({entry}), error => ({error})).finally(() => {
+            if (this.webPrefetch === prefetch) this.webPrefetch = null;
+        });
+    }
+
+    stagePlaylist(target, entry, playlist, loadedAt) {
+        if (Date.now() - loadedAt >= START_PLAYLIST_MS) return;
+        this.assertActive();
+        const key = this.entryKey(target);
+        this.startPlaylists.delete(key);
+        this.startPlaylists.set(key, {entry, playlist, loadedAt});
+        if (this.startPlaylists.size > 8) this.startPlaylists.delete(this.startPlaylists.keys().next().value);
+    }
+
+    takePlaylist(params) {
+        const key = this.entryKey(params);
+        const pending = this.startPlaylists.get(key);
+        this.startPlaylists.delete(key);
+        if (!pending) return null;
+        const age = Date.now() - pending.loadedAt;
+        return age >= 0 && age < START_PLAYLIST_MS ? pending : null;
+    }
+
     async proxyLive(params) {
         const {pid, cnlid} = params, source = params.type, definition = params.defn ?? 'fhd', kind = params.kind ?? 'playlist';
-        if (!['app', 'tv', 'web'].includes(source) || !['playlist', 'segment'].includes(kind)) throw new ProxyError(400, 'invalid playback resource type');
+        if (!['app', 'cdrm', 'tv', 'web'].includes(source) || !['playlist', 'segment'].includes(kind)) throw new ProxyError(400, 'invalid playback resource type');
         if (params.url && !isPlaybackUrl(params.url)) throw new ProxyError(400, 'invalid playback URL');
+        checkSelection(params);
         const deadline = Date.now() + 25000;
-        if (!isChannelId(pid) || !isChannelId(cnlid) || !['fhd', 'shd'].includes(definition)) throw new ProxyError(400, 'invalid playback channel id');
-        const entry = params.generation ? await this.resourceEntry(params, deadline) : await this.liveEntry(source, params, deadline);
+        if (definition === 'sfhd' && !['app', 'cdrm'].includes(source)) throw new ProxyError(400, 'SFHD requires App response validation');
+        if (!isChannelId(pid) || !isChannelId(cnlid) || !['fhd', 'shd', 'sfhd'].includes(definition)) throw new ProxyError(400, 'invalid playback channel id');
+        if (params.segment) {
+            if (!['app', 'cdrm'].includes(source) || kind !== 'segment' || params.url || !params.generation) throw new ProxyError(400, 'invalid gateway segment');
+            return this.proxyGatewaySegment(params, deadline);
+        }
+        const root = kind === 'playlist' && !params.url;
+        if (root && params.generation) {
+            const failure = await this.sourceFailureRecord(params, source);
+            if (failure.owner === params.generation && [401, 403].includes(failure.status)) throw new ProxyError(failure.status, failure.message);
+        }
+        const pending = root && params.generation ? this.takePlaylist(params) : null;
+        const refresh = String(params['cache-control'] || '').toLowerCase().replace(/ /g, '').split(',').includes('no-cache');
+        const snapshot = refresh ? null : pending;
+        const renew = source === 'app' && root;
+        let entry;
         try {
-            return await this.proxyEntry(entry, params, deadline);
+            entry = snapshot?.entry ?? (params.generation && !renew
+                ? await this.resourceEntry(params, deadline) : await this.liveEntry(source, params, deadline));
+            if (!snapshot && source === 'cdrm' && root && params.generation && isGatewayHost(entry.url)) entry = await this.liveEntry(source, params, deadline, true);
+            return await this.proxyEntry(entry, params, deadline, snapshot?.playlist);
         } catch (error) {
-            await this.failSource(params, source, error, entry);
+            if (entry || (renew && params.generation && error instanceof ProxyError && [401, 403].includes(error.status))) {
+                await this.failSource(params, source, error, entry);
+            }
             throw error;
         }
     }
 
-    async proxyEntry(entry, params, deadline, probe = false) {
-        const {source, pid, cnlid} = entry, kind = params.kind ?? 'playlist';
+    async proxyEntry(entry, params, deadline, snapshot) {
+        const {source} = entry, kind = params.kind ?? 'playlist';
         const url = params.url || entry.url;
         if (!isPlaybackUrl(url)) throw new ProxyError(400, 'invalid playback URL');
         const headers = {...entry.headers};
         if (kind === 'segment') {
-            if (params.range) headers.Range = params.range;
-            remaining(deadline, '直播切片');
-            const milliseconds = Math.max(1, deadline - Date.now());
-            const reply = await this.net.stream(url, {headers, timeout: Math.min(15000, milliseconds), callTimeout: milliseconds});
-            try {
-                this.assertActive();
-                if (reply.code >= 400) await this.failSource(params, source, new ProxyError(reply.code, '直播切片: HTTP ' + reply.code), entry);
-                return [reply.code, reply.contentType, reply.stream, reply.headers];
-            } catch (error) {
-                reply.stream.close();
-                throw error;
-            }
+            return await this.segmentResponse(await this.openSegment(url, headers, params, deadline), params, entry);
         }
         if (source === 'tv') await this.withTvSession(deadline, async () => {
             try {
@@ -996,20 +1312,125 @@ export default class Yangshipin extends Spider {
             }
         });
         if (String(params['cache-control'] || '').toLowerCase().replace(/ /g, '').split(',').includes('no-cache')) headers['Cache-Control'] = 'no-cache';
-        const playlist = await this.fetchPlaylist(url, headers, deadline);
-        if (probe) await this.probePlaylist(playlist.text, playlist.url, headers, deadline);
-        const target = {type: source, pid, cnlid, defn: entry.defn, generation: entry.generation};
-        await this.net.cached(this.entryKey(target), {ttl: PLAY_SESSION_MS, stale: false}, () => entry);
-        const content = this.rewritePlaylist(playlist.text, playlist.url, target);
+        const playlist = snapshot ?? (params.url ? await this.fetchPlaylist(url, headers, deadline) : await this.entryPlaylist(entry, headers, deadline));
+        if (/METHOD=SM4|enschema/i.test(playlist.text)) throw new ProxyError(501, '不支援 SM4 授權型串流');
+        const target = this.entryTarget(entry);
+        const owner = params.owner || (['app', 'cdrm'].includes(source) && !params.url ? params.generation : '');
+        if (owner) target.owner = owner;
+        const segments = ['app', 'cdrm'].includes(source) && owner && !params.url && isGatewayHost(playlist.url)
+            ? gatewaySegments(playlist.text, playlist.url, entry.actualDefinition ?? '', Boolean(entry.mirrors?.length)) : new Map();
+        if (segments.size) {
+            target.generation = owner;
+            this.rememberSegments(target, entry, segments);
+        } else {
+            await this.net.cached(this.entryKey(target), {ttl: PLAY_SESSION_MS, stale: false}, () => entry);
+        }
+        const content = this.rewritePlaylist(playlist.text, playlist.url, target, new Map(Array.from(segments, ([key, url]) => [url, key])));
+        this.assertActive();
         return [200, HLS_MIME, content, {'Cache-Control': 'no-store'}];
+    }
+
+    rememberSegments(params, entry, segments) {
+        this.assertActive();
+        const session = this.entryKey(params);
+        for (const [identity, url] of segments) {
+            const key = session + ':' + identity;
+            this.gatewaySegments.delete(key);
+            this.gatewaySegments.set(key, {entry, url});
+        }
+        while (this.gatewaySegments.size > 128) this.gatewaySegments.delete(this.gatewaySegments.keys().next().value);
+    }
+
+    async proxyGatewaySegment(params, deadline) {
+        const resource = this.gatewaySegments.get(this.entryKey(params) + ':' + params.segment);
+        if (!resource) throw new ProxyError(410, '切片已離開直播視窗');
+        const {entry, url} = resource;
+        const reply = await this.openSegment(url, entry.headers, params, deadline);
+        if (![401, 403].includes(reply.code)) return this.segmentResponse(reply, params, entry);
+        reply.stream.close();
+        try {
+            return await this.renewGatewaySegment(params, deadline, entry, url, reply.code);
+        } catch (error) {
+            if (error instanceof ProxyError && (error.status === 401 || error.status === 403)) {
+                await this.failSource(params, entry.source, error, entry);
+            }
+            throw error;
+        }
+    }
+
+    async renewGatewaySegment(params, deadline, entry, url, status) {
+        const renewed = await this.liveEntry(params.type, params, deadline, true);
+        const mirrored = Boolean(entry.mirrors?.length && renewed.mirrors?.length);
+        let failure, missing = false, matched = false;
+        for (const candidate of [renewed.url, ...(renewed.mirrors ?? [])]) {
+            let segments, reply;
+            try {
+                const playlist = await this.fetchPlaylist(candidate, renewed.headers, deadline);
+                segments = isGatewayHost(playlist.url) ? gatewaySegments(playlist.text, playlist.url, renewed.actualDefinition ?? '', mirrored) : new Map();
+                const replacement = segments.get(params.segment);
+                if (!replacement) {
+                    missing = true;
+                    continue;
+                }
+                matched = true;
+                if (replacement === url && canonicalQuery(renewed.headers) === canonicalQuery(entry.headers)) throw new ProxyError(status, '直播切片: HTTP ' + status);
+                reply = await this.openSegment(replacement, renewed.headers, params, deadline);
+                if ([401, 403].includes(reply.code)) {
+                    reply.stream.close();
+                    throw new ProxyError(reply.code, '直播切片: HTTP ' + reply.code);
+                }
+            } catch (error) {
+                if (!(error instanceof ProxyError) || ![401, 403].includes(error.status)) throw error;
+                failure = error;
+                continue;
+            }
+            try {
+                this.rememberSegments(params, renewed, segments);
+            } catch (error) {
+                reply.stream.close();
+                throw error;
+            }
+            return this.segmentResponse(reply, params, renewed);
+        }
+        if (failure && (matched || !missing)) throw failure;
+        throw new ProxyError(410, '切片已離開直播視窗');
+    }
+
+    async segmentResponse(reply, params, entry) {
+        const {code, contentType, stream, headers} = reply;
+        try {
+            this.assertActive();
+            if (code >= 400) {
+                const error = new ProxyError(code, '直播切片: HTTP ' + code);
+                await this.failSource(params, entry.source, error, entry);
+            }
+            return [code, contentType, stream, headers];
+        } catch (error) {
+            stream.close();
+            throw error;
+        }
+    }
+
+    openSegment(url, headers, params, deadline) {
+        if (params.range) headers = {...headers, Range: params.range};
+        const milliseconds = Math.max(1, remaining(deadline, '直播切片'));
+        return this.net.stream(url, {headers, timeout: Math.min(15000, milliseconds), callTimeout: milliseconds});
+    }
+
+    entryTarget(entry) {
+        return {type: entry.source, pid: entry.pid, cnlid: entry.cnlid, defn: entry.defn,
+            rate: selectionRate(entry), quality: entry.quality ?? 'auto', cdn: entry.cdn ?? 'auto', generation: entry.generation, cmg: '1'};
     }
 
     async probePlaylist(playlist, baseUrl, headers, deadline) {
         for (let count = 0; count < 3; count++) {
+            if (/METHOD=SM4|enschema/i.test(playlist)) throw new ProxyError(501, '不支援 SM4 授權型串流');
             let variant = false, uri;
             for (const raw of playlist.split(/\r?\n/)) {
                 const line = raw.trim();
-                if (line.startsWith('#EXT-X-STREAM-INF:')) variant = true;
+                if (line.startsWith('#EXT-X-STREAM-INF:')) {
+                    variant = true;
+                }
                 else if (line && !line.startsWith('#')) {
                     uri = line;
                     break;
@@ -1024,30 +1445,58 @@ export default class Yangshipin extends Spider {
                 baseUrl = next.url;
                 continue;
             }
-            for (const match of playlist.matchAll(/#EXT-X-(?:KEY|MAP):[^\r\n]*?URI="([^"]+)"/g)) {
-                const resource = new URL(match[1], baseUrl).href;
+            const resources = new Set(Array.from(playlist.matchAll(/#EXT-X-(?:KEY|MAP):[^\r\n]*?URI="([^"]+)"/g), match => new URL(match[1], baseUrl).href));
+            for (const resource of resources) {
                 if (!isPlaybackUrl(resource)) throw new ProxyError(502, '直播 HLS: invalid media URL');
                 await this.probeMedia(resource, headers, deadline);
             }
-            await this.probeMedia(url, headers, deadline);
+            const encrypted = /#EXT-X-KEY:[^\r\n]*METHOD=(?!NONE(?:,|$))/i.test(playlist);
+            await this.probeMedia(url, headers, deadline, true, encrypted);
             return;
         }
         throw new ProxyError(502, '直播 HLS: playlist nesting too deep');
     }
 
-    async probeMedia(url, headers, deadline) {
-        const milliseconds = remaining(deadline, '直播切片驗證');
+    async probeMedia(url, headers, deadline, validate = false, encrypted = false) {
+        const milliseconds = Math.min(PROBE_MS, remaining(deadline, '直播切片驗證'));
         const reader = await this.net.openStream(url, {headers, timeout: milliseconds, callTimeout: milliseconds});
         try {
-            if (![200, 206].includes(reader.code)) throw new ProxyError(502, '直播切片驗證: HTTP ' + reader.code);
+            if (![200, 206].includes(reader.code)) {
+                const status = [401, 403].includes(reader.code) ? reader.code : 502;
+                throw new ProxyError(status, '直播切片驗證: HTTP ' + reader.code);
+            }
             if (/^(text\/html|application\/json)/i.test(reader.contentType)) throw new ProxyError(502, '直播切片驗證: unexpected content type');
-            const chunk = await reader.read(1);
-            if (!chunk?.byteLength) throw new ProxyError(502, '直播切片驗證: empty response');
-            this.assertActive();
+            const limit = validate && !encrypted ? 376 : 1;
+            let sample = new Uint8Array();
+            while (sample.length < limit) {
+                const chunk = await reader.read(limit - sample.length);
+                if (!chunk?.byteLength) break;
+                sample = concatBytes(sample, new Uint8Array(chunk));
+                this.assertActive();
+            }
+            if (!sample.length) throw new ProxyError(502, '直播切片驗證: empty response');
+            if (validate && !encrypted && !(sample.length >= 376 && sample[0] === 0x47 && sample[188] === 0x47)
+                && !(sample.length >= 8 && ['ftyp', 'styp', 'moof', 'moov', 'sidx'].includes(String.fromCharCode(...sample.slice(4, 8))))) throw new ProxyError(502, '直播切片驗證: invalid TS/MP4 sample');
             remaining(deadline, '直播切片驗證');
         } finally {
             reader.close();
         }
+    }
+
+    async entryPlaylist(entry, headers, deadline, probe = false) {
+        let failure;
+        for (const url of [entry.url, ...(entry.mirrors ?? [])]) {
+            try {
+                const playlist = await this.fetchPlaylist(url, headers, deadline);
+                const loadedAt = Date.now();
+                if (probe) await this.probePlaylist(playlist.text, playlist.url, headers, deadline);
+                return {...playlist, loadedAt};
+            } catch (error) {
+                if (!(error instanceof ProxyError) || ![401, 403].includes(error.status)) throw error;
+                failure = error;
+            }
+        }
+        throw failure;
     }
 
     async fetchPlaylist(url, headers, deadline) {
@@ -1070,13 +1519,22 @@ export default class Yangshipin extends Spider {
         throw new ProxyError(502, '直播 HLS: too many redirects');
     }
 
-    rewritePlaylist(playlist, baseUrl, target) {
+    rewritePlaylist(playlist, baseUrl, target, segments) {
         const proxy = (value, kind) => {
             const url = new URL(value, baseUrl).href;
             if (!isPlaybackUrl(url)) throw new ProxyError(502, '直播 HLS: invalid resource URL');
             if (target.type === 'web' && kind === 'segment') return url;
-            const params = {...target, kind, url};
-            return this.proxyUrl(params);
+            let path = new URL(url).pathname;
+            const identity = kind === 'segment' && segments?.get(url);
+            const params = {...target, kind};
+            if (identity) {
+                delete params.owner;
+                params.segment = identity;
+                path = '/' + identity + '.ts';
+            } else params.url = url;
+            const local = new URL(this.proxyUrl(params));
+            if (kind === 'segment' && /\.ts$/i.test(path)) local.pathname += path;
+            return local.href;
         };
         let variant = false;
         const lines = playlist.split(/\r?\n/).map(line => {
@@ -1285,6 +1743,9 @@ export default class Yangshipin extends Spider {
 
     destroy() {
         this.destroyed = true;
+        this.webPrefetch = null;
+        this.gatewaySegments.clear();
+        this.startPlaylists.clear();
         this.invalidateTvSession();
     }
 }

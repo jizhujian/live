@@ -1,0 +1,68 @@
+{
+  "lives": [
+    {
+      "name": "央視頻js",
+      "url": "https://capi.yangshipin.cn/api/oms/pc/navigation/home_top_nav",
+      "api": "./live/yangshipin.js",
+      "ext": "./live/yangshipin.json",
+      "epg": "https://epg.136605.xyz/1day.xml.gz",
+      "timeZone": "Asia/Shanghai",
+      "timeout": 30
+    },
+    {
+      "name": "央視頻py",
+      "url": "https://capi.yangshipin.cn/api/oms/pc/navigation/home_top_nav",
+      "api": "./live/yangshipin.py",
+      "ext": "./live/yangshipin.json",
+      "epg": "https://epg.136605.xyz/1day.xml.gz",
+      "timeZone": "Asia/Shanghai",
+      "timeout": 30
+    },
+    {
+      "name": "央視官網py",
+      "url": "https://tv.cctv.com/live/",
+      "api": "./live/cctv.py",
+      "ext": "./live/cctv.json",
+      "timeout": 20
+    },
+    {
+      "name": "廣東廣電py",
+      "url": "https://api.itouchtv.cn/liveservice/v7/tvCategoryList?pageSize=100&pageNumber=1",
+      "api": "./live/gdtv.py",
+      "timeZone": "Asia/Shanghai",
+      "timeout": 30
+    },
+    {
+      "name": "華視界py",
+      "url": "https://huashijie.tv/index.php/live/show.html",
+      "api": "./live/huashijie.py",
+      "timeout": 30
+    }
+  ],
+  "sites": [
+    {
+      "key": "斗魚虎牙YYjs",
+      "name": "斗魚虎牙YYjs",
+      "type": 3,
+      "api": "./vod/game_live.js",
+      "lang": "zh-CN",
+      "searchable": 1,
+      "quickSearch": 0,
+      "filterable": 1,
+      "changeable": 0,
+      "timeout": 30
+    },
+    {
+      "key": "斗魚虎牙YYpy",
+      "name": "斗魚虎牙YYpy",
+      "type": 3,
+      "api": "./vod/game_live.py",
+      "lang": "zh-CN",
+      "searchable": 1,
+      "quickSearch": 0,
+      "filterable": 1,
+      "changeable": 0,
+      "timeout": 30
+    }
+  ]
+}
